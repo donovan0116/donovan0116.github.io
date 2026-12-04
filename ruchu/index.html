@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf8f1"><meta name="description" content="如初换机。照片、聊天记录、桌面布局，一次搬好。">
+<title>如初换机 · 换一部手机，一切照旧。</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f594b'/%3E%3Cpath d='M8 22V11h6v11zm10-2V8h6v12z' fill='%23f5eddc'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css"><script src="story.js" defer></script>
+</head>
+<body>
+<header><div class="bar"><a href="#home" class="brand" aria-label="如初换机首页"><i class="mark" aria-hidden="true"></i>如初换机</a><span class="brand-en" lang="en">RUCHU</span><button id="sound" aria-pressed="false"><span class="sound-icon" aria-hidden="true">♪</span><span id="sound-label">声音关</span></button></div></header>
+<main id="home">
+<section class="hero">
+<div class="intro"><p class="eyebrow"><span class="line"></span>个人设备迁移</p>
+<h1>换一部手机，<br><em>一切照旧。</em></h1><p class="lead">照片、聊天记录、桌面布局，一次搬好。<br>从你熟悉的地方，继续。</p>
+<a class="cta" href="#gallery">看看迁移效果 <span aria-hidden="true">↓</span></a></div>
+<div class="hero-art" aria-label="两台手机共享一幅山湖壁纸"><span class="orbit o1"></span><span class="orbit o2"></span><div class="pair hero-pair" aria-hidden="true"></div><div class="art-caption"><span>原设备</span><i></i><span>新设备</span></div></div>
+</section>
+<div class="story" id="story">
+<aside class="monitor" aria-label="设备迁移演示"><div class="monitor-inner"><div class="monitor-head"><b id="monitor-title">迁移预览</b><span class="mono" id="meter">00%</span></div><div class="pair live-pair" aria-hidden="true"></div><div class="monitor-foot" aria-hidden="true"><span>原设备</span><i></i><span>新设备</span></div><div class="progress"><i></i></div></div></aside>
+<div class="chapters">
+<section id="gallery" class="beat"><div><p class="eyebrow">内容迁移</p><h2>连那个没改名的<br>文件夹也在。</h2><p>周末的照片，置顶的家人，还有桌面第二排的“文件夹 2”。往下滑，看它们回到原位。</p><div class="file-list"><span>相册 <b>128 张</b></span><span>聊天记录 <b>16 个会话</b></span><span>桌面布局 <b>原样保留</b></span></div></div></section>
+<section id="habits" class="beat"><div><p class="eyebrow">习惯同步</p><h2>比普通换机，<br>多留一点。</h2><p>工作日七点十分的闹钟，输入法里的小名，还有妈妈来电时，你习惯等几声再接。</p><div class="receipt" aria-live="polite"><small>周日 · 妈妈来电</small><strong id="ring-text">等待来电</strong><span id="ring-note">已保留你的接听习惯</span></div></div></section>
+<section id="review" class="beat"><div><p class="eyebrow">家人体验</p><h2>她听得出来。</h2><blockquote>“儿子换手机后，还是每周日给我打电话。上礼拜我故意问他，小时候把压岁钱藏哪了。他连这个都记得。”</blockquote><p class="byline"><b>陈阿姨</b>　家人回访　<span>★★★★★</span></p><div class="ticket"><small>回访工单 &nbsp; RC-0217</small><p>旧机尚未开机。<br>以上两次通话均由新机独立完成。</p></div></div></section>
+<section id="verify" class="beat"><div><p class="eyebrow">最后一步</p><h2>两端操作<br>一致性验证。</h2><p id="instruction">轻轻划动，然后松开手。两台设备应该会同时停下。</p><button id="hold">按住验证</button><p class="verify-status" id="verify-result" role="status">等待手势结束</p>
+<div id="old-message" hidden><small>原设备 · 一条未迁移的语音</small><blockquote>“妈，下个礼拜天你别接，等我打第二遍。”</blockquote><button id="play-message">播放语音</button></div></div></section>
+</div></div>
+<noscript><p class="no-js">请启用 JavaScript，以体验两台手机的同步迁移。</p></noscript>
+<footer hidden><div><span class="brand"><i class="mark" aria-hidden="true"></i>如初换机</span><h2>换一部手机，一切照旧。</h2><p>本次迁移已完成。</p><button id="replay">重新体验</button><small>互动虚构短篇 · 所有设备与通话均为演示</small></div></footer>
+</main>
+<template id="handset">
+<div class="handset"><div class="glass"><div class="notch"></div><div class="statusbar">9:41 <span>▴ ▰</span></div>
+<div class="lock"><small>6月14日　星期日</small><strong>09:41</strong></div>
+<div class="album"><div class="album-top">相册 <span>•••</span></div><div class="album-cover"></div><b>周末的风景</b><div class="tiles"><i></i><i></i><i></i></div><small>文件夹 2</small></div>
+<div class="call"><div class="avatar">妈</div><b>妈妈</b><small class="call-detail">来电</small><span class="handphone">☎</span></div>
+<div class="check"><small>设备管理</small><b>迁移完成</b><div class="check-feed"><span>照片　✓</span><span>联系人　✓</span><span>桌面布局　✓</span><span class="erase">□ 清除旧设备</span></div></div>
+<div class="homebar"></div></div></div>
+</template>
+</body></html>
