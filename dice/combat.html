@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>战斗辅助 · 狩魂者骰娘</title>
+<style>
+  :root{
+    --bg:#0b0c10; --panel:#13151b; --panel-2:#171a21; --line:#262a34; --line-soft:#1e222b;
+    --ink:#e9e4d8; --dim:#8f8a7e; --faint:#5f5b53; --gold:#cfa64d; --gold-soft:rgba(207,166,77,.14);
+    --red:#c0453a; --red-soft:rgba(192,69,58,.13); --green:#5e9c6d; --green-soft:rgba(94,156,109,.13);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:radial-gradient(900px 500px at 15% -10%, rgba(207,166,77,.07), transparent 60%),
+    radial-gradient(700px 400px at 100% 0%, rgba(143,130,198,.06), transparent 55%), var(--bg);
+    color:var(--ink); font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    font-size:15px; line-height:1.55; min-height:100vh}
+  h1,h2,h3,h4{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;font-weight:600;margin:0}
+  button{font:inherit;color:inherit;cursor:pointer}
+  input,select,textarea{font:inherit;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);
+    border-radius:9px;padding:7px 9px;outline:none;width:100%}
+  input:focus,select:focus,textarea:focus{border-color:rgba(207,166,77,.55)}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 20px 70px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:13px}
+  .mark{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
+    border:1px solid var(--gold);color:var(--gold);font-family:"Noto Serif SC",serif;font-size:21px;
+    background:linear-gradient(160deg,rgba(207,166,77,.16),transparent 65%)}
+  .brand h1{font-size:20px;letter-spacing:.06em}
+  .brand h1 span{color:var(--gold);font-weight:500}
+  .brand p{margin:2px 0 0;color:var(--dim);font-size:12px}
+  .top-right{display:flex;gap:8px}
+  .back{border:1px solid var(--line);background:var(--panel);color:var(--dim);border-radius:10px;
+    padding:7px 12px;font-size:13px;text-decoration:none;white-space:nowrap}
+  .back:hover{color:var(--gold);border-color:rgba(207,166,77,.5)}
+
+  .res2{display:flex;align-items:center;gap:4px}
+  .res2 input{width:58px}
+  .res2 b{font-weight:400;font-size:11.5px;white-space:nowrap;margin-left:1px}
+  .en-extra{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .en-extra .b{border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:11.5px;color:var(--dim)}
+  .en-extra .b.weak{color:#e08379;border-color:rgba(192,69,58,.45)}
+  .en-extra .b.own{color:var(--gold);border-color:rgba(207,166,79,.45)}
+  .en-extra .b.res{color:#8fb7d9;border-color:rgba(90,140,180,.45)}
+  .en-extra .b.imm{color:#9fd2a8;border-color:rgba(94,156,109,.45)}
+  .en-extra .b.vul{color:#e08379;border-color:rgba(192,69,58,.45)}
+  .btn.danger{border-color:rgba(192,69,58,.45);color:#e08379;white-space:nowrap}
+  .top-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .en-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .en-meta .b{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:11.5px;color:var(--dim)}
+  .en-meta .b.gold{border-color:rgba(207,166,79,.5);color:var(--gold)}
+  section.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 16px;margin-bottom:14px;min-width:0}
+  section.panel > h2{font-size:14px;letter-spacing:.12em;color:var(--gold);display:flex;align-items:center;gap:8px;margin-bottom:11px}
+  section.panel > h2::before{content:"";width:3px;height:14px;background:var(--gold);border-radius:2px}
+  section.panel > h2 .hint{margin-left:auto;font-size:11.5px;color:var(--faint);letter-spacing:0;font-family:inherit;font-weight:400}
+
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  @media (max-width:900px){ .grid2{grid-template-columns:minmax(0,1fr)} }
+  .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+  .row.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+  @media (max-width:820px){ .row.five{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  label.f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--dim);min-width:0}
+  label.f input,label.f select{padding:6px 8px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel-2);
+    color:var(--dim);border-radius:999px;padding:2px 9px;font-size:11.5px}
+  .chip b{color:var(--ink);font-weight:500}
+  .chip.bad{border-color:rgba(192,69,58,.5);color:#e08379}
+  .chip .x{color:var(--faint);border:0;background:none;padding:0 0 0 2px;line-height:1}
+  .chip .x:hover{color:var(--red)}
+  .addline{display:flex;gap:6px;margin-top:8px}
+  .addline input,.addline select{flex:1}
+  .btn{border:1px solid var(--line);background:var(--panel-2);color:var(--dim);border-radius:9px;padding:6px 11px;font-size:12.5px}
+  .btn:hover{color:var(--ink);border-color:rgba(207,166,77,.45)}
+  .btn.gold{border-color:rgba(207,166,77,.6);color:var(--gold);background:var(--gold-soft)}
+  .btn.small{padding:3px 9px;font-size:11.5px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .muted{color:var(--faint);font-size:11.5px}
+
+  /* 行动轴 */
+  .ref-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px}
+  .ref-col{min-width:0}
+  .ref-divider{height:1px;background:var(--line);margin:14px 0 10px}
+  .ref-hd{font-size:11.5px;color:var(--gold);letter-spacing:.08em;margin-bottom:6px}
+  .axis.compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .axis.compact .ax{padding:7px 8px}
+  .axis.compact .ax b{font-size:11.5px}
+  .axis.compact .ax small{display:none}
+  .axis{display:flex;gap:6px;flex-wrap:wrap}
+  .step{flex:1 1 140px;border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;background:var(--panel-2);
+    color:var(--faint);font-size:12.5px;min-width:0}
+  .step b{display:block;color:inherit;font-weight:500;font-size:13px}
+  .step.on{border-color:rgba(207,166,77,.55);background:var(--gold-soft);color:var(--ink)}
+  .step.done{opacity:.55}
+  .axis-actions{display:flex;gap:8px;margin-top:9px}
+  .axis-actions .btn{flex:1}
+
+  /* 队伍 */
+  .team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  @media (max-width:860px){ .team{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:560px){ .team{grid-template-columns:minmax(0,1fr)} }
+  .member{border:1px solid var(--line-soft);border-radius:11px;background:var(--panel-2);padding:9px 10px;min-width:0}
+  .member.pick{cursor:pointer;border-color:rgba(207,166,77,.45);background:var(--gold-soft)}
+  .member.pick:hover{border-color:var(--gold)}
+  .member .nm{display:flex;align-items:baseline;gap:6px}
+  .member .nm b{font-size:13.5px;font-weight:600}
+  .member .nm small{color:var(--faint);font-size:11px}
+  .member .str{color:var(--dim);font-size:11.5px;margin-top:3px}
+  .member select{padding:5px 7px;font-size:12px}
+
+  /* 序列 */
+  .seq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  @media (max-width:900px){ .seq{grid-template-columns:minmax(0,1fr)} }
+  .seq h3{font-size:13px;color:var(--gold);letter-spacing:.1em;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .seq h3 small{color:var(--faint);font-size:11px;font-weight:400;letter-spacing:0;margin-left:auto}
+  .slot{border:1px dashed var(--line);border-radius:11px;padding:9px;color:var(--faint);font-size:12px;text-align:center;margin-bottom:8px}
+  .unit{border:1px solid var(--line-soft);border-radius:11px;background:var(--panel-2);padding:10px;margin-bottom:8px;min-width:0}
+  .unit .hd{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .unit .hd b{font-size:13.5px}
+  .unit .hd .btn{margin-left:auto}
+  .unit .res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .unit .res label.f{font-size:10.5px}
+  .unit .res input{padding:4px 6px;font-size:12.5px}
+  .unit .tags{margin-top:7px}
+  .effects{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .rooms{display:flex;gap:6px;flex-wrap:wrap}
+  .rooms a{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:4px 9px}
+  .rooms a:hover{color:var(--gold);border-color:rgba(207,166,77,.5)}
+  .eff-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+  .effcol{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--panel-2);display:flex;flex-direction:column;gap:6px;min-width:0}
+  .effcol .hd{font-size:11.5px;color:var(--faint)}
+  .effcol select,.effcol input{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--dim);border-radius:7px;padding:4px 6px;font-size:11.5px}
+  .effcol .addrow{display:flex;gap:4px}
+  .effcol .addrow button{flex:0 0 auto}
+  .effcol .chips{display:flex;flex-wrap:wrap;gap:4px;min-height:22px}
+  .eff{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .eff.pos{color:#7fb2e6;border-color:rgba(127,178,230,.5)}
+  .eff.neg{color:#e08379;border-color:rgba(224,131,121,.5)}
+  .add-hl{color:var(--gold)}
+  .bar{width:100%;height:6px;border-radius:99px;accent-color:var(--gold);margin-top:3px}
+  .bar.mp{accent-color:#6b9fd8}
+  .f.check{display:flex;align-items:center;gap:8px;flex-direction:row}
+  .f.check input{width:16px;height:16px;accent-color:var(--gold);flex:0 0 auto}
+  .eff .ev{width:40px;padding:1px 3px;font-size:11px;border-radius:5px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+  .effsec{margin-top:7px;display:flex;flex-direction:column;gap:5px}
+  .effsec small{color:var(--faint);font-size:11px}
+  .effsec select{width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:5px 8px;font-size:12px}
+  .eff{border:1px solid var(--line);border-radius:7px;padding:1px 7px;font-size:11px;color:var(--dim);background:rgba(255,255,255,.02)}
+  .eff.atk{color:#e08379;border-color:rgba(192,69,58,.4)}
+  .eff.buf{color:#8fc79c;border-color:rgba(94,156,109,.4)}
+
+  /* 检定 */
+  .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+  .seg button{border:1px solid var(--line);background:var(--panel-2);color:var(--dim);border-radius:9px;padding:5px 11px;font-size:12.5px}
+  .seg button.on{color:var(--gold);border-color:rgba(207,166,77,.6);background:var(--gold-soft)}
+  .result{border:1px solid var(--line-soft);border-radius:11px;background:var(--panel-2);padding:12px;margin-top:11px}
+  .result .line{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+  .badge{font-size:11px;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+  .badge.ok{color:#8fc79c;border-color:rgba(94,156,109,.55);background:var(--green-soft)}
+  .badge.no{color:#e08379;border-color:rgba(192,69,58,.55);background:var(--red-soft)}
+  .big{font-family:"Noto Serif SC",serif;font-size:18px;margin:8px 0 4px}
+  .big b{color:var(--gold)}
+  .effbox{margin-top:8px;border-left:2px solid rgba(207,166,77,.5);padding-left:9px;font-size:12.5px;color:var(--dim);white-space:pre-wrap}
+  .log{margin-top:10px;max-height:190px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+  .log p{margin:0;font-size:12px;color:var(--dim);border-left:2px solid var(--line);padding-left:9px}
+  .log p b{color:var(--ink);font-weight:500}
+  .foot{margin-top:18px;color:var(--faint);font-size:11.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+<script src="browser-api.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark">战</div>
+      <div>
+        <h1>战斗辅助 <span>圆桌</span></h1>
+        <p>场景 · 行动轴 · 先序 / 后序 · 快捷鉴定</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <nav class="rooms">
+        <a href="index.html">书房</a><a href="dice.html">骰娘</a><a href="lookup.html">资料馆</a>
+        <a href="cards.html">狩魂档案</a><a href="monsters.html">工坊</a>
+      </nav>
+      <button class="btn danger" id="btnReset" type="button">一键清盘</button>
+    </div>
+  </header>
+
+  <!-- 行动参考（场景 + 行动轴） + 敌人 -->
+  <div class="grid2">
+    <section class="panel">
+      <h2>行动参考 <span class="hint">场景与行动轴</span></h2>
+      <div class="ref-grid">
+        <div class="ref-col">
+          <div class="ref-hd">场景</div>
+          <label class="f">场景名 <input id="scName" placeholder="例如：废弃医院 · 三楼走廊"></label>
+          <div class="chips" id="scTags"></div>
+          <div class="addline">
+            <input id="scTagInput" placeholder="加场景标签，回车">
+            <button class="btn" id="scTagAdd">加</button>
+          </div>
+        </div>
+        <div class="ref-col">
+          <div class="ref-hd">行动轴 <span class="muted" id="axRound">第 1 轮</span></div>
+          <div class="axis compact" id="axis"></div>
+          <div class="axis-actions">
+            <button class="btn" id="axPrev">上一步</button>
+            <button class="btn gold" id="axNext">下一步</button>
+            <button class="btn" id="axReset">重置本轮序列</button>
+          </div>
+          <p class="muted" id="axHint" style="margin:6px 0 0"></p>
+        </div>
+      </div>
+
+      <div class="ref-divider"></div>
+      <div class="ref-hd">快捷检定 <span class="muted">填出目或写公式，不自动掷骰</span></div>
+    
+    <div class="row three">
+      <label class="f">挑战值 <input id="qcChallenge" type="number" value="10" min="1" max="99"></label>
+      <label class="f">掷骰出目 <input id="qcRoll" placeholder="如 17，或 d20+2d4+d6"></label>
+      <label class="f check"><input id="qcCounter" type="checkbox"> 反击修正（−5）</label>
+    </div>
+    <div class="chips qc-quick">
+      <button class="chip pick" data-ch="10">10</button>
+      <button class="chip pick" data-ch="15">15</button>
+      <button class="chip pick" data-ch="18">18</button>
+      <button class="chip pick" data-ch="20">20</button>
+      <span class="muted" id="qcHint">严格大于挑战值才算通过</span>
+    </div>
+    <div class="row two" style="margin-top:9px">
+      <label class="f">　<button class="btn gold" id="qcGo" style="width:100%">判定</button></label>
+      <label class="f">　<span class="muted">公式支持：d20、2d4、d6、+2、-1</span></label>
+    </div>
+    <div class="result" id="out" style="display:none"></div>
+    <div class="log" id="log"></div>
+      </section>
+
+    <section class="panel">
+      <h2>当前敌人 <span class="hint">从怪物箱选，或手填</span></h2>
+      <div class="row two">
+        <label class="f">怪物箱 <select id="enPick"></select></label>
+        <label class="f">名称 <input id="enName" placeholder="敌人名"></label>
+      </div>
+      <div class="row five" style="margin-top:9px">
+        <label class="f">基础防御 <input id="enDef" type="number" value="10"></label>
+        <label class="f">生命 <input id="enHp" type="number" value="0"></label>
+        <label class="f">生命上限 <input id="enHpMax" type="number" value="0"></label>
+        <label class="f">灵力 <input id="enSp" type="number" value="0"></label>
+        <label class="f">灵力上限 <input id="enSpMax" type="number" value="0"></label>
+      </div>
+      <input class="bar hp" id="enHpBar" type="range" min="0" max="0" value="0" style="margin-top:8px">
+      <input class="bar mp" id="enSpBar" type="range" min="0" max="0" value="0">
+      <div class="en-meta" id="enMeta"></div>
+      <label class="f" style="margin-top:9px">行动 <select id="enAction"></select></label>
+      <p class="muted" id="enActionText" style="margin:6px 0 0"></p>
+      <div class="en-extra" id="enExtra"></div>
+      <div class="en-effects" id="enEffects"></div>
+      <div class="chips" id="enTags"></div>
+    </section>
+  </div>
+
+  <!-- 队伍 -->
+  <section class="panel">
+    <h2>狩魂者队伍 <span class="hint" id="teamCount">0 / 6</span></h2>
+    <div class="team" id="team"></div>
+  </section>
+
+  <!-- 先序 / 后序 -->
+  <section class="panel">
+    <h2>先序 / 后序 <span class="hint">点名字放进序列 · 改数值 · 挂标签与效果</span></h2>
+    <div class="seq">
+      <div>
+        <h3>先序 <small id="firstCount">0 人</small></h3>
+        <div id="firstList"></div>
+      </div>
+      <div>
+        <h3>后序 <small id="secondCount">0 人</small></h3>
+        <div id="secondList"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>防御 = 10 + 标签 d4 + 后序 d4（+ 防御术法 X d4）；反击先 −5，成功时以对方总值为挑战值算 SL。这里按「填入出目」直接比大小。</span>
+    <span id="saved">本地自动保存</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const KEY = new URL(".", location.href).pathname + "sh-combat-v2";
+  function phases() {
+    const list = [
+      { t: "先序行动", n: "点队伍里的狩魂者，放进先序序列" },
+      { t: "敌人行动", n: "进入本阶段时，先序成员自动进入后序序列" },
+      { t: "后序行动", n: "后序成员行动；防御 +1d4" },
+    ];
+    if (S.enemy.grade === "头目级" || S.enemy.grade === "首领级") {
+      list.push({ t: (S.enemy.grade === "首领级" ? "首领" : "头目") + "额外行动", n: "玩家回合全部结束后，该生物再行动一次" });
+    }
+    list.push({ t: "轮末结算", n: "结算持续效果与维持" });
+    return list;
+  }
+  const blank = {
+    scene: { name: "", tags: [] },
+    axis: { round: 1, phase: 0 },
+    team: [],
+    order: { first: [], second: [] },
+    units: {},
+    enemy: { name: "", hp: 0, hpMax: 0, def: 10, add: 0, tags: [], grade: "", etype: "", danger: 0, dangerBand: "", resist: "", immune: "", vuln: "", actions: [], actIndex: 0, canCounter: true, attrs: null, abilities: [] },
+    log: [],
+  };
+
+  let S = load();
+  let cards = [];
+  let monsters = [];
+  let presets = [];
+  let effects = [];
+  let specials = [];
+  let bestiary = [];
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function load() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (!raw) return clone(blank);
+      const base = clone(blank);
+      const s = { ...base, ...raw };
+      s.scene = { ...base.scene, ...(raw.scene || {}) };
+      s.axis = { ...base.axis, ...(raw.axis || {}) };
+      s.order = { ...base.order, ...(raw.order || {}) };
+      s.enemy = { ...base.enemy, ...(raw.enemy || {}) };
+      s.team = raw.team || [];
+      s.units = raw.units || {};
+      Object.keys(s.units).forEach((k) => {
+        const u = s.units[k];
+        u.effects = (u.effects || []).map((e) => (typeof e === "string" ? { type: "自定义", name: e } : e));
+        if (u.style == null) u.style = 10;
+      });
+      s.log = raw.log || [];
+      return s;
+    } catch (e) { return clone(blank); }
+  }
+  function save() { localStorage.setItem(KEY, JSON.stringify(S)); $("saved").textContent = "已保存 · " + new Date().toLocaleTimeString(); }
+  const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  const strength = (v) => Math.floor(Number(v || 0) / 2);
+  function cardOf(name) { return cards.find((c) => c.name === name); }
+  function unitOf(name) {
+    if (!S.units[name]) S.units[name] = { hp: 0, mp: 0, style: 10, items: 0, tags: [], effects: [] };
+    return S.units[name];
+  }
+  function styleMax(name) {
+    const c = cardOf(name) || {};
+    const v = Number(((c.profile || {}).style_max) || 0);
+    return v > 0 ? v : 100;
+  }
+
+  /* ---------- 场景 ---------- */
+  function renderScene() {
+    $("scName").value = S.scene.name || "";
+    $("scTags").innerHTML = S.scene.tags.map((t, i) =>
+      '<span class="chip"><b>' + esc(t) + '</b><button class="x" data-sc="' + i + '">×</button></span>').join("");
+  }
+  $("scName").oninput = (e) => { S.scene.name = e.target.value; save(); };
+  $("scTagAdd").onclick = addScene;
+  $("scTagInput").onkeydown = (e) => { if (e.key === "Enter") addScene(); };
+  function addScene() {
+    const v = $("scTagInput").value.trim(); if (!v) return;
+    if (!S.scene.tags.includes(v)) S.scene.tags.push(v);
+    $("scTagInput").value = ""; save(); renderScene();
+  }
+  $("scTags").onclick = (e) => {
+    const b = e.target.closest("[data-sc]"); if (!b) return;
+    S.scene.tags.splice(Number(b.dataset.sc), 1); save(); renderScene();
+  };
+
+  /* ---------- 敌人 ---------- */
+  function renderEnemy() {
+    const sel = $("enPick");
+    sel.innerHTML = '<option value="">（手填）</option>' + monsters.map((m) =>
+      '<option value="' + esc(m.name) + '">' + esc(m.name) + " · 生命 " + m.hp + " · 防御 " + m.defense + "</option>").join("");
+    sel.value = monsters.some((m) => m.name === S.enemy.name) ? S.enemy.name : "";
+    $("enName").value = S.enemy.name || "";
+    $("enHp").value = S.enemy.hp; $("enHpMax").value = S.enemy.hpMax;
+    $("enHpBar").max = S.enemy.hpMax || 0; $("enHpBar").value = S.enemy.hp || 0;
+    $("enSp").value = S.enemy.sp || 0;
+    $("enSpMax").value = S.enemy.spMax || S.enemy.sp || 0;
+    $("enSpBar").max = Math.max(S.enemy.spMax || 0, S.enemy.sp || 0);
+    $("enSpBar").value = S.enemy.sp || 0;
+    $("enDef").value = S.enemy.def;
+
+    const meta = [];
+    if (S.enemy.grade) meta.push('<span class="b gold">' + esc(S.enemy.grade) + "</span>");
+    if (S.enemy.etype) meta.push('<span class="b">' + esc(S.enemy.etype) + "</span>");
+    if (S.enemy.danger) meta.push('<span class="b">危险 ' + S.enemy.danger + " · " + esc(S.enemy.dangerBand || "") + "</span>");
+    if (S.enemy.resist) meta.push('<span class="b">抗性 ' + esc(S.enemy.resist) + "</span>");
+    if (S.enemy.immune) meta.push('<span class="b">免疫 ' + esc(S.enemy.immune) + "</span>");
+    if (S.enemy.vuln) meta.push('<span class="b">易伤 ' + esc(S.enemy.vuln) + "</span>");
+    $("enMeta").innerHTML = meta.join("");
+    renderEnemyExtra();
+
+    const acts = S.enemy.actions || [];
+    $("enAction").innerHTML = acts.length
+      ? acts.map((a, i) => '<option value="' + i + '">' + esc(a.name) + "（" + esc(a.kind) + "）</option>").join("")
+      : '<option value="">（无）</option>';
+    $("enAction").value = String(Math.min(S.enemy.actIndex || 0, Math.max(0, acts.length - 1)));
+    renderEnemyAction();
+
+    renderEnemyEffects();
+    $("enTags").innerHTML = S.enemy.tags.map((t, i) =>
+      '<span class="chip"><b>' + esc(t) + '</b><button class="x" data-en="' + i + '">×</button></span>').join("");
+  }
+  function renderEnemyEffects() {
+    const e = S.enemy;
+    e.effects = (e.effects || []).map((x) => (typeof x === "string" ? { type: "自定义", name: x } : x));
+    const own = specials.filter((x) => [].concat(e.actions || [], e.abilities || []).map((a) => a.name).includes(x.from));
+    const named = teamCarried().concat(own).filter((x, i, arr) => arr.findIndex((y) => y.name === x.name) === i);
+    $("enEffects").innerHTML = effGrid(e.effects, named, "enemy");
+    bindEff("enemy", e.effects, () => renderEnemyEffects());
+  }
+
+  /* 四分区效果栏的统一绑定 */
+  function bindEff(uid, arr, rerender) {
+    const box = uid === "enemy" ? $("enEffects") : document.querySelector('[data-eff="' + uid + '"]');
+    if (!box) return;
+    box.querySelectorAll("[data-pick]").forEach((sel) => {
+      sel.onchange = () => {
+        if (!sel.value) return;
+        const base = sel.value;
+        if (sel.dataset.pick === "通用") arr.push({ type: "通用", kind: base, name: base, value: 0 });
+        else arr.push({ type: sel.dataset.pick, name: base, value: "" });
+        sel.value = "";
+        save(); rerender();
+      };
+    });
+    const free = box.querySelector('[data-free="' + uid + '"]');
+    if (free) {
+      const add = () => {
+        const v = free.value.trim(); if (!v) return;
+        arr.push({ type: "自定义", name: v }); free.value = ""; save(); rerender();
+      };
+      free.onkeydown = (ev) => { if (ev.key === "Enter") add(); };
+      const btn = box.querySelector('[data-addfree="' + uid + '"]');
+      if (btn) btn.onclick = add;
+    }
+    box.querySelectorAll("[data-ev]").forEach((inp) => {
+      inp.onchange = () => {
+        const item = arr[Number(inp.dataset.ev)];
+        item.value = inp.value;
+        if (item.kind) item.name = genericLabel(item);
+        save(); rerender();
+      };
+    });
+    box.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => {
+      arr.splice(Number(b.dataset.del), 1); save(); rerender();
+    });
+  }
+
+  function renderEnemyExtra() {
+    const e = S.enemy;
+    const bits = [];
+    if (e.attrs) {
+      const a = e.attrs;
+      bits.push('<span class="b">体魄 ' + a.body + "（强度 " + strength(a.body) + "）</span>");
+      bits.push('<span class="b">智慧 ' + a.mind + "（强度 " + strength(a.mind) + "）</span>");
+      bits.push('<span class="b">心魂 ' + a.heart + "（强度 " + strength(a.heart) + "）</span>");
+    }
+    (e.abilities || []).forEach((x) => {
+      const cls = x.kind === "弱点" ? "weak" : (x.kind === "领域" || x.kind === "权能" || x.kind === "超位" ? "own" : "");
+      bits.push('<span class="b ' + cls + '" title="' + esc(x.text || "") + '">' + esc(x.kind) + "｜" + esc(x.name) + "</span>");
+    });
+    if (e.resist) bits.push('<span class="b res">抗性 ' + esc(e.resist) + "</span>");
+    if (e.vuln) bits.push('<span class="b vul">易伤 ' + esc(e.vuln) + "</span>");
+    if (e.immune) bits.push('<span class="b imm">免疫 ' + esc(e.immune) + "</span>");
+    $("enExtra").innerHTML = bits.join("");
+  }
+
+  function renderEnemyAction() {
+    const cur = (S.enemy.actions || [])[S.enemy.actIndex || 0];
+    $("enActionText").innerHTML = cur
+      ? '<b class="add-hl">加骰 ' + (cur.add || 0) + "</b> · 目标 " + esc(cur.target || "—") + " · " + esc(cur.effect || "")
+      : "";
+  }
+  $("enAction").onchange = (e) => {
+    S.enemy.actIndex = Number(e.target.value) || 0;
+    const cur = (S.enemy.actions || [])[S.enemy.actIndex];
+    if (cur) S.enemy.add = cur.add || 0;
+    renderEnemyAction(); save();
+  };
+  $("enHpBar").oninput = () => {
+    S.enemy.hp = Number($("enHpBar").value) || 0; $("enHp").value = S.enemy.hp; save(); renderEnemyExtra();
+  };
+  $("enSpBar").oninput = () => {
+    S.enemy.sp = Number($("enSpBar").value) || 0; $("enSp").value = S.enemy.sp; save();
+  };
+  [["enName", "name", String], ["enHp", "hp", Number], ["enHpMax", "hpMax", Number],
+   ["enDef", "def", Number], ["enSp", "sp", Number], ["enSpMax", "spMax", Number]].forEach(([id, key, cast]) => {
+    $(id).addEventListener("input", () => { S.enemy[key] = cast($(id).value); save(); });
+  });
+  $("enPick").onchange = () => {
+    const m = monsters.find((x) => x.name === $("enPick").value);
+    if (!m) return;
+    S.enemy = {
+      name: m.name, hp: m.hp, hpMax: m.hp, sp: m.sp || 0, spMax: m.sp || 0, def: m.defense,
+      add: (m.actions && m.actions[0] && m.actions[0].add) || 0,
+      tags: [...(m.tags || [])], grade: m.grade || "", etype: m.type || "", danger: m.danger || 0,
+      dangerBand: m.danger_band || "", resist: m.resist || "", immune: m.immune || "",
+      vuln: m.vulnerable || "", actions: m.actions || [], actIndex: 0, canCounter: m.can_counter !== false,
+      attrs: m.attrs || null, abilities: m.abilities || [],
+    };
+    save(); renderEnemy();
+  };
+  $("enTags").onclick = (e) => {
+    const b = e.target.closest("[data-en]"); if (!b) return;
+    S.enemy.tags.splice(Number(b.dataset.en), 1); save(); renderEnemy();
+  };
+
+  /* ---------- 行动轴 ---------- */
+  function renderAxis() {
+    const list = phases();
+    if (S.axis.phase > list.length - 1) S.axis.phase = list.length - 1;
+    $("axRound").textContent = "第 " + S.axis.round + " 轮";
+    $("axis").innerHTML = list.map((p, i) => {
+      const cls = i === S.axis.phase ? "step on" : (i < S.axis.phase ? "step done" : "step");
+      return '<div class="' + cls + '"><b>' + (i + 1) + ". " + p.t + "</b><span>" + p.n + "</span></div>";
+    }).join("");
+    $("axHint").textContent = S.axis.phase === 0
+      ? "先序阶段：点下面的狩魂者加入先序，点第二次可移出。"
+      : S.axis.phase === 1 ? "敌人行动：先序名单已复制到后序，敌人依次行动。" : "";
+  }
+  $("axNext").onclick = () => {
+    if (S.axis.phase >= phases().length - 1) {
+      S.axis.round += 1; S.axis.phase = 0;
+      S.order.first = []; S.order.second = [];
+      note("第 " + S.axis.round + " 轮开始，序列清空");
+    } else {
+      S.axis.phase += 1;
+      if (S.axis.phase === 1) {
+        S.order.second = S.team.filter((n) => !S.order.first.includes(n));
+    const u0 = unitOf(S.team[0]);
+    if (u0) u0.effects = [{ type: "通用", kind: "攻击补正", name: "强化攻击2", value: 2 },
+                          { type: "通用", kind: "火焰伤害补正", name: "火焰易伤1", value: -1 }];
+        note("敌人行动：未进入先序的 " + S.order.second.length + " 人自动进入后序");
+      }
+    }
+    save(); renderAxis(); renderSeq();
+  };
+  $("axPrev").onclick = () => {
+    if (S.axis.phase > 0) S.axis.phase -= 1;
+    else if (S.axis.round > 1) { S.axis.round -= 1; S.axis.phase = phases().length - 1; }
+    save(); renderAxis(); renderSeq();
+  };
+  $("btnReset").onclick = () => {
+    if (!confirm("清空场景、行动轴、队伍、敌人、状态、效果与记录？（不可撤销）")) return;
+    localStorage.removeItem(KEY);
+    location.reload();
+  };
+  $("axReset").onclick = () => {
+    S.order.first = []; S.order.second = []; save(); renderSeq(); note("序列已清空");
+  };
+
+  /* ---------- 队伍 ---------- */
+  function renderTeam() {
+    $("teamCount").textContent = S.team.length + " / 6";
+    const slots = [];
+    for (let i = 0; i < 6; i++) {
+      const name = S.team[i] || "";
+      const card = cardOf(name);
+      if (card) {
+        const canPick = S.axis.phase === 0;
+        const inFirst = S.order.first.includes(name);
+        slots.push('<div class="member' + (canPick ? " pick" : "") + (inFirst ? " on" : "") + '" data-name="' + esc(name) + '">'
+          + '<div class="nm"><b>' + esc(card.code || card.name) + "</b>" + (inFirst ? "<small>先序</small>" : "") + "</div>"
+          + '<div class="str">体魄 ' + strength(card.attributes.body) + " · 智慧 " + strength(card.attributes.mind)
+          + " · 心魂 " + strength(card.attributes.heart) + "</div>"
+          + '<div class="str">生命 ' + (unitOf(name).hp || 0) + " / " + card.life
+          + " · 灵力 " + (unitOf(name).mp || 0) + " / " + card.spirit
+          + " · 时髦 " + (unitOf(name).style || 0) + " / " + styleMax(name) + "</div>"
+          + '<div class="addline"><button class="btn small" data-off="' + i + '">移出队伍</button></div></div>');
+      } else {
+        slots.push('<div class="member"><select data-slot="' + i + '"><option value="">（空位）</option>'
+          + cards.filter((c) => !S.team.includes(c.name)).map((c) =>
+            '<option value="' + esc(c.name) + '">' + esc(c.code || c.name) + "（" + esc(c.name) + "）</option>").join("")
+          + "</select></div>");
+      }
+    }
+    $("team").innerHTML = slots.join("");
+  }
+  $("team").addEventListener("change", (e) => {
+    const sel = e.target.closest("[data-slot]"); if (!sel) return;
+    const name = sel.value;
+    if (!name) return;
+    if (S.team.length >= 6) { note("队伍最多 6 人"); return; }
+    S.team.push(name);
+    const c = cardOf(name);
+    const u = unitOf(name);
+    u.hp = c ? c.life : 0; u.mp = c ? c.spirit : 0; u.style = 10;
+    save(); renderTeam(); renderSeq();
+  });
+  $("team").addEventListener("click", (e) => {
+    const off = e.target.closest("[data-off]");
+    if (off) {
+      const name = S.team[Number(off.dataset.off)];
+      S.team = S.team.filter((n) => n !== name);
+      S.order.first = S.order.first.filter((n) => n !== name);
+      S.order.second = S.order.second.filter((n) => n !== name);
+      save(); renderTeam(); renderSeq(); return;
+    }
+    const m = e.target.closest("[data-name]");
+    if (m && S.axis.phase === 0) {
+      const name = m.dataset.name;
+      if (S.order.first.includes(name)) S.order.first = S.order.first.filter((n) => n !== name);
+      else S.order.first.push(name);
+      save(); renderTeam(); renderSeq();
+    }
+  });
+
+  /* ---------- 序列 ---------- */
+  function renderSeq() {
+    ["first", "second"].forEach((key, idx) => {
+      const host = idx === 0 ? $("firstList") : $("secondList");
+      const names = S.order[key];
+      (idx === 0 ? $("firstCount") : $("secondCount")).textContent = names.length + " 人";
+      host.innerHTML = names.length ? names.map((n) => unitHtml(n)).join("")
+        : '<div class="slot">还没有人进入' + (idx === 0 ? "先序" : "后序") + "序列</div>";
+    });
+    bindUnits();
+  }
+
+  function resField(name, key, label, max) {
+    const u = unitOf(name);
+    const cur = u[key] == null ? (max || 0) : u[key];
+    const bar = (key === "hp" || key === "mp")
+      ? '<input class="bar ' + key + '" type="range" min="0" max="' + (max || 0) + '" value="' + cur + '" data-bar="' + key + '">'
+      : "";
+    return '<label class="f">' + label + ' <span class="muted">当前 / 上限</span>'
+      + '<span class="res2"><input type="number" min="0" data-u="' + key + '" value="' + cur + '">'
+      + '<b class="muted">/ ' + (max || 0) + "</b></span>" + bar + "</label>";
+  }
+
+  const ATTRS = ["物理", "灵识", "火焰", "冰霜", "雷电"];
+  const GENERIC_KINDS = ["攻击补正", "防御补正"].concat(ATTRS.map((a) => a + "伤害补正"));
+  function genericLabel(e) {
+    const v = Number(e.value) || 0;
+    const n = Math.abs(v);
+    if (e.kind === "攻击补正") return (v >= 0 ? "强化攻击" : "削弱攻击") + n;
+    if (e.kind === "防御补正") return (v >= 0 ? "强化防御" : "削弱防御") + n;
+    const attr = String(e.kind || "").replace("伤害补正", "");
+    return attr + (v >= 0 ? "抗性" : "易伤") + n;
+  }
+  function limitEntry(name) {
+    return bestiary.find((x) => x.name === name) || null;
+  }
+  function isLayered(e) {
+    if (e.type !== "限定") return false;
+    const b = limitEntry(e.name);
+    return !!(b && b.layers === "多层");
+  }
+  function effLabel(e) {
+    if (e.type === "通用" && e.kind) return genericLabel(e);
+    if (isLayered(e)) return (e.name || "") + "X";
+    return e.name || "";
+  }
+  function effTone(e) {
+    if (e.type === "通用" && e.kind) return Number(e.value) < 0 ? "neg" : "pos";
+    const src = specials.find((x) => x.name === e.name)
+      || effects.find((x) => x.name === e.name)
+      || bestiary.find((x) => x.name === e.name);
+    const pol = (src && src.polarity) || "";
+    if (pol === "负面") return "neg";
+    if (pol === "正面") return "pos";
+    const t = effText(e.name);
+    if (/【负面】/.test(t)) return "neg";
+    if (/【正面】/.test(t)) return "pos";
+    return "";
+  }
+  function effText(name) {
+    const a = effects.find((x) => x.name === name);
+    if (a) return a.effect || "";
+    const b = specials.find((x) => x.name === name);
+    if (b) return b.effect || "";
+    const c = bestiary.find((x) => x.name === name);
+    return c ? "【" + c.kind + "效果】" + (c.polarity ? "【" + c.polarity + "】" : "") + c.text : "";
+  }
+  function effName(base, num, attr) {
+    const n = String(num || "").trim();
+    if (/抗性/.test(base)) return (attr ? attr + "抗性" : "抗性") + (n ? " " + n : "");
+    if (/易伤/.test(base)) return (attr ? attr + "易伤" : "易伤") + (n ? " " + n : "");
+    return base + (n ? " " + n : "");
+  }
+  function effGrid(effectsArr, named, uid) {
+    const chips = (type) => effectsArr.map((e, i) => ({ e, i })).filter((x) => x.e.type === type)
+      .map((x) => {
+        const num = (x.e.type === "通用" || isLayered(x.e))
+          ? '<input class="ev" type="number" value="' + (x.e.value || (isLayered(x.e) ? 1 : 0)) + '" data-ev="' + x.i
+            + '" data-uid="' + esc(uid) + '" title="' + (isLayered(x.e) ? "层数" : "数值（可正可负）") + '">'
+          : "";
+        return '<span class="eff ' + effTone(x.e) + '" title="' + esc(effText(x.e.name)) + '">' + esc(effLabel(x.e)) + num
+          + '<button class="x" data-del="' + x.i + '" data-uid="' + esc(uid) + '">×</button></span>';
+      }).join("");
+    const col = (type, label, opts, extra) =>
+      '<div class="effcol"><div class="hd">' + label + "</div>"
+      + '<select data-pick="' + type + '" data-uid="' + esc(uid) + '"><option value="">＋ ' + label + "…</option>"
+      + opts.map((x) => '<option value="' + esc(x.name) + '">' + esc(x.name) + "</option>").join("") + "</select>"
+      + (extra || "") + '<div class="chips">' + chips(type) + "</div></div>";
+    const extraGeneral = "";
+    return '<div class="eff-grid">'
+      + col("通用", "补正", GENERIC_KINDS.map((x) => ({ name: x })), extraGeneral)
+      + col("具名", "具名效果", named)
+      + col("限定", "限定效果", bestiary)
+      + '<div class="effcol"><div class="hd">自定义</div>'
+      + '<div class="addrow"><input data-free="' + esc(uid) + '" placeholder="敲一条"><button class="btn tiny" data-addfree="' + esc(uid) + '">添加</button></div>'
+      + '<div class="chips">' + chips("自定义") + "</div></div>"
+      + "</div>";
+  }
+
+  function teamCarried() {
+    const names = [];
+    S.team.forEach((n) => {
+      const c = cardOf(n) || {};
+      names.push(...(c.martials || []), ...(c.magics || []));
+    });
+    return specials.filter((x) => names.includes(x.from));
+  }
+
+  function carriedTags(name) {
+    const c = cardOf(name) || {};
+    const names = [].concat(c.martials || [], c.magics || []);
+    const hit = [];
+    specials.forEach((x) => { if (names.includes(x.from)) hit.push({ name: x.name, src: "具名" }); });
+    bestiary.forEach((e) => { if (names.includes(e.name)) hit.push({ name: e.name, src: "限定" }); });
+    return hit;
+  }
+
+  function autoChips(name) {
+    return carriedTags(name).map((t) => '<span class="chip">' + esc(t.src) + "·" + esc(t.name) + "</span>").join("");
+  }
+
+  function ownOptions(name) {
+    return carriedTags(name).map((t) => '<option value="' + esc(t.src + "·" + t.name) + '">' + esc(t.src + "·" + t.name) + "</option>").join("");
+  }
+
+  function unitHtml(name) {
+    const c = cardOf(name) || {};
+    const u = unitOf(name);
+    const label = c.code || name;
+    const dis = c.disadvantage_tags || [];
+    const tags = (c.tags || []).map((t) => '<span class="chip'
+      + (dis.includes(t) ? " bad" : "") + '">' + esc(t) + (dis.includes(t) ? "（劣势）" : "") + "</span>").join("");
+    const status = (u.tags || []).map((t, i) =>
+      '<span class="chip bad"><b>' + esc(t) + '</b><button class="x" data-utag="' + i + '" data-un="' + esc(name) + '">×</button></span>').join("");
+    const effectsHtml = effGrid(u.effects || [], teamCarried(), name);
+    return '<div class="unit" data-unit="' + esc(name) + '">'
+      + '<div class="hd"><b>' + esc(label) + "</b>"
+      + '<small class="muted">' + esc(c.name || "") + "</small>"
+      + '<button class="btn small" data-end="' + esc(name) + '">行动结束</button></div>'
+      + '<div class="res">'
+      + resField(name, "hp", "生命", c.life)
+      + resField(name, "mp", "灵力", c.spirit)
+      + resField(name, "style", "时髦值", styleMax(name))
+      + resField(name, "items", "道具点", 3)
+      + "</div>"
+      + '<div class="chips">' + tags + status + "</div>"
+      + '<div data-eff="' + esc(name) + '">' + effectsHtml + "</div>"
+      + "</div>";
+  }
+
+  function bindUnits() {
+    document.querySelectorAll("[data-unit]").forEach((box) => {
+      const name = box.dataset.unit;
+      box.querySelectorAll("input[data-u]").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          unitOf(name)[inp.dataset.u] = Number(inp.value) || 0;
+          save(); renderTeam();
+        });
+      });
+      box.querySelectorAll("input[data-bar]").forEach((sl) => {
+        sl.addEventListener("input", () => {
+          unitOf(name)[sl.dataset.bar] = Number(sl.value) || 0;
+          const num = box.querySelector('input[data-u="' + sl.dataset.bar + '"]');
+          if (num) num.value = sl.value;
+          save(); renderTeam();
+        });
+      });
+      bindEff(name, unitOf(name).effects, () => renderSeq());
+      box.querySelectorAll("[data-utag]").forEach((b) => b.addEventListener("click", () => {
+        unitOf(name).tags.splice(Number(b.dataset.utag), 1); save(); renderSeq();
+      }));
+      const end = box.querySelector("[data-end]");
+      if (end) end.addEventListener("click", () => {
+        const u = unitOf(name);
+        note((cardOf(name) || {}).code || name + " 行动结束：生命 " + u.hp + " · 灵力 " + u.mp + " · 时髦 " + u.style + " · 道具 " + u.items);
+        renderTeam();
+      });
+    });
+  }
+
+  /* ---------- 检定 ---------- */
+  function rollExpr(expr) {
+    const text = String(expr || "").trim().toLowerCase().replace(/\s+/g, "");
+    if (!text) return null;
+    if (/^-?\d+$/.test(text)) return { total: Number(text), faces: [], flat: 0, expr: text };
+    const faces = [];
+    let flat = 0;
+    let rest = text;
+    rest = rest.replace(/([+-]?)(\d*)d(\d+)/g, (m, sign, cnt, sides) => {
+      const n = Math.min(20, Math.max(1, Number(cnt || 1)));
+      const sd = Math.min(100, Math.max(2, Number(sides)));
+      for (let i = 0; i < n; i += 1) faces.push(1 + Math.floor(Math.random() * sd));
+      return "";
+    });
+    rest = rest.replace(/([+-]?\d+)/g, (m) => { flat += Number(m); return ""; });
+    if (!faces.length && !flat) return null;
+    const total = faces.reduce((a, b) => a + b, 0) + flat;
+    return { total, faces, flat, expr: text };
+  }
+
+  function judge() {
+    const challenge = Number($("qcChallenge").value) || 10;
+    const parsed = rollExpr($("qcRoll").value);
+    if (!parsed) { note("出目填一个数字或公式（如 d20+2d4+d6）"); return; }
+    const counter = $("qcCounter").checked;
+    const total = parsed.total - (counter ? 5 : 0);
+    const success = total > challenge;
+    const sl = success ? Math.ceil((total - challenge) / 5) : "—";
+    const cls = success ? "ok" : "fail";
+    const dice = parsed.faces.length
+      ? '<span class="op">' + parsed.faces.length + " 颗 " + parsed.faces.join(",") + "</span>" : "";
+    const flat = parsed.flat ? '<span class="op">' + (parsed.flat > 0 ? "+ " : "− ") + Math.abs(parsed.flat) + "</span>" : "";
+    const adj = counter ? '<span class="op">− 5（反击）</span>' : "";
+    $("out").style.display = "block";
+    $("out").innerHTML = '<div class="ro-top"><span class="ro-badge ' + cls + '">' + (success ? "成功" : "失败") + "</span>"
+      + '<span class="ro-sl">' + sl + "<small>SL</small></span></div>"
+      + '<div class="ro-formula">' + dice + flat + adj
+      + '<span class="op">=</span><span class="tot">' + total + '</span><span class="op">vs 挑战 ' + challenge + "</span></div>";
+    note((counter ? "反击 " : "") + parsed.expr + (counter ? " −5" : "") + " = " + total + " vs " + challenge + " · " + (success ? "成功 SL" + sl : "失败"));
+  }
+
+  $("qcGo").onclick = judge;
+  $("qcRoll").addEventListener("keydown", (e) => { if (e.key === "Enter") judge(); });
+  document.querySelectorAll(".qc-quick [data-ch]").forEach((b) => {
+    b.onclick = () => { $("qcChallenge").value = b.dataset.ch; };
+  });
+
+  async function boot() {
+    const get = (url) => requestDice(url).then((r) => r.json()).catch(() => ({}));
+    const [c, m, e, sp, be] = await Promise.all([
+      get("/api/cards"), get("/api/monsters"), get("/api/effects"),
+      get("/api/special"), get("/api/bestiary_effects"),
+    ]);
+    cards = (c.cards || []).map((x) => ({ ...x, profile: x.profile || {} }));
+    monsters = m.entries || [];
+    effects = e.entries || [];
+    specials = sp.entries || [];
+    bestiary = be.entries || [];
+    renderScene(); renderEnemy(); renderAxis(); renderTeam(); renderSeq();
+  }
+
+  async function demo() {
+    const q = new URLSearchParams(location.search);
+    if (q.get("demo") !== "1") return;
+    if (!cards.length) {
+      const mk = (name, code, life, spirit, body, mind, heart, tags) => ({
+        name, code, life, spirit, attributes: { body, mind, heart }, skills: {},
+        martials: [], magics: [], tags: tags || [],
+      });
+      cards.push(mk("示例·白露", "白露", 6, 16, 3, 2, 1, ["共情"]));
+      cards.push(mk("示例·赤羽", "赤羽", 6, 15, 3, 1, 2, []));
+      cards.push(mk("示例·黑鸦", "黑鸦", 7, 11, 2, 1, 1, []));
+    }
+    S.scene = { name: "废弃医院 · 三楼走廊", tags: ["断电", "血腥味", "回声很重"] };
+    S.axis = { round: 2, phase: 0 };
+    S.team = cards.slice(0, 3).map((c) => c.name);
+    S.team.forEach((n) => {
+      const c = cardOf(n); const u = unitOf(n);
+      u.hp = c.life; u.mp = c.spirit; u.style = 5; u.items = 3;
+    });
+    S.order.first = [S.team[0]];
+    S.order.second = S.team.filter((n) => !S.order.first.includes(n));
+    S.order.first.forEach((n) => { unitOf(n).tags = ["掩护中"]; });
+    const d0 = unitOf(S.team[0]);
+    d0.effects = [{ type: "通用", kind: "攻击补正", name: "强化攻击2", value: 2 },
+                  { type: "通用", kind: "火焰伤害补正", name: "火焰易伤1", value: -1 },
+                  { type: "具名", name: "霞构" }, { type: "具名", name: "失衡" },
+                  { type: "限定", name: "阴兵", value: 2 }];
+    const mon = monsters.find((m) => /刑房残响/.test(m.name)) || monsters[0];
+    if (mon) {
+      $("enPick").value = mon.name;
+      $("enPick").dispatchEvent(new Event("change"));
+    }
+    save();
+    renderScene(); renderEnemy(); renderAxis(); renderTeam(); renderSeq();
+    if (q.get("judge") === "1") {
+      $("qcChallenge").value = S.enemy.def; $("qcRoll").value = "d20+4d4+2"; judge();
+    }
+
+  }
+
+  boot().then(demo);
+})();
+</script>
+</body>
+</html>

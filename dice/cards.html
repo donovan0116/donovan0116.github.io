@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>狩魂档案 · 大文豪の书房</title>
+<style>
+  .rooms{display:flex;gap:6px;flex-wrap:wrap}
+  .rooms a{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:4px 9px}
+  .rooms a:hover{color:var(--gold);border-color:rgba(207,166,77,.5)}
+
+  :root{
+    --ink:#0d0e11;--panel:#14161b;--card:#171a20;
+    --line:rgba(255,255,255,.07);--line-soft:rgba(255,255,255,.045);
+    --text:#e8e4da;--dim:#8b8477;--faint:#625d54;--gold:#cfa64f;
+    --ok:#7fbf8f;--bad:#d4796a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:
+      radial-gradient(1100px 520px at 15% -12%, rgba(207,166,77,.09), transparent 60%),
+      var(--ink);
+    color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:34px 24px 60px}
+
+  .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+  .mark{
+    width:44px;height:44px;border:1px solid rgba(207,166,77,.42);border-radius:10px;
+    display:grid;place-items:center;font-family:Georgia,"Songti SC",serif;font-size:20px;color:var(--gold);
+    background:rgba(207,166,77,.06);flex:0 0 auto;
+  }
+  .top h1{margin:0;font-family:Georgia,"Songti SC",serif;font-size:21px;letter-spacing:.1em;font-weight:500}
+  .top p{margin:3px 0 0;color:var(--faint);font-size:11.5px;letter-spacing:.1em}
+  .back{
+    margin-left:auto;font-size:12px;letter-spacing:.08em;color:var(--dim);text-decoration:none;
+    border:1px solid var(--line);border-radius:8px;padding:7px 12px;background:rgba(255,255,255,.02);white-space:nowrap;
+  }
+  .back:hover{color:var(--gold);border-color:rgba(207,166,77,.45)}
+
+  main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:920px){main{grid-template-columns:minmax(0,1fr)}}
+  section{min-width:0}
+
+  section{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px}
+  h2{
+    margin:0 0 12px;font-size:13.5px;letter-spacing:.14em;color:var(--gold);font-weight:500;
+    display:flex;align-items:center;gap:9px;
+  }
+  h2::before{content:"";width:3px;height:12px;background:var(--gold);border-radius:2px}
+
+  .roster{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+  .roster button{
+    text-align:left;border:1px solid var(--line-soft);background:rgba(255,255,255,.015);
+    color:var(--text);border-radius:10px;padding:9px 11px;cursor:pointer;font:inherit;font-size:13px;
+  }
+  .roster button:hover{border-color:rgba(207,166,77,.35)}
+  .roster button.on{border-color:rgba(207,166,77,.55);background:rgba(207,166,77,.08);color:#f2e6c8}
+  .roster small{display:block;color:var(--faint);font-size:11px;margin-top:3px}
+
+  .btn{
+    border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);
+    border-radius:9px;padding:8px 12px;font:inherit;font-size:12.5px;letter-spacing:.05em;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;text-decoration:none;
+  }
+  .btn:hover{border-color:rgba(207,166,77,.45);color:#f2e6c8}
+  .btn.primary{background:linear-gradient(180deg,#d9b25a,#b98f38);border-color:rgba(255,236,190,.5);color:#231a06;font-weight:600}
+  .btn.primary:hover{color:#1d1503}
+  .btn.danger{color:#d9a096;border-color:rgba(212,121,106,.3)}
+  .btn.danger:hover{border-color:rgba(212,121,106,.6);color:#f0b7ab}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+
+  details.group{border:1px solid var(--line-soft);border-radius:12px;padding:0 13px;margin-bottom:11px;background:rgba(255,255,255,.012)}
+  details.group[open]{padding-bottom:13px}
+  details.group > summary{
+    cursor:pointer;list-style:none;padding:11px 0;font-size:12.5px;letter-spacing:.1em;color:#d9c9a4;
+    display:flex;align-items:center;gap:8px;
+  }
+  details.group > summary::-webkit-details-marker{display:none}
+  details.group > summary::before{content:"▸";color:var(--faint);font-size:11px}
+  details.group[open] > summary::before{content:"▾"}
+  details.group > summary small{color:var(--faint);font-size:11px;letter-spacing:0;margin-left:auto}
+
+  .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+  .fields.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fields.one{grid-template-columns:minmax(0,1fr)}
+  @media (max-width:560px){.fields,.fields.two{grid-template-columns:1fr 1fr}}
+  label.wide{grid-column:1/-1}
+  label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--dim);letter-spacing:.05em;min-width:0}
+  input,textarea,select{
+    width:100%;min-width:0;background:#0e1014;border:1px solid var(--line);border-radius:8px;
+    color:var(--text);font:inherit;font-size:13px;padding:8px 10px;
+  }
+  input:focus,textarea:focus{outline:none;border-color:rgba(207,166,77,.55)}
+  textarea{resize:vertical;line-height:1.55;font-size:12.5px}
+  .hint{color:var(--faint);font-size:11px;line-height:1.6;margin:9px 0 0}
+  .divider{height:1px;background:var(--line-soft);margin:14px 0}
+
+  .derived{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+  .derived div{border:1px solid var(--line-soft);border-radius:10px;padding:9px 11px;background:rgba(255,255,255,.015)}
+  .derived span{display:block;color:var(--faint);font-size:10.5px;letter-spacing:.1em}
+  .derived b{font-size:18px;color:var(--gold);font-weight:500;font-family:Georgia,serif}
+
+  .input-row{display:flex;gap:6px;align-items:stretch}
+  .input-row{display:flex;gap:6px;align-items:center}
+.input-row select,.input-row input{flex:1 1 0;width:100%;min-width:0}
+  .btn.tiny{padding:6px 9px;font-size:11.5px;white-space:nowrap}
+  .grade-line{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--dim)}
+  .grade-line b{color:var(--gold);font-weight:500}
+  .miles{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .mile{border:1px solid var(--line-soft);border-radius:999px;padding:3px 9px;font-size:11px;color:var(--faint);background:rgba(255,255,255,.012)}
+  .mile.on{border-color:rgba(207,166,77,.45);color:#e6d3a2;background:rgba(207,166,77,.08)}
+  .rewards{margin:10px 0 0;padding-left:16px;color:var(--faint);font-size:11px;line-height:1.75}
+  .picker{border:1px solid var(--line-soft);border-radius:10px;background:rgba(255,255,255,.012);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .fields > *,.picker,.pick,.tagchips{min-width:0}
+  .pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pick small{flex:1 0 100%;color:var(--faint);font-size:10.5px;line-height:1.45;white-space:normal;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .slot-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;font-size:12px;color:var(--dim)}
+  .slot-head small{color:var(--faint)}
+  .slot-list{display:flex;flex-direction:column;gap:6px}
+  .slot-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
+  .slot-row .extra{color:var(--faint);font-size:10px;white-space:nowrap}
+  .slot-row .rm{border:1px solid var(--line);background:none;color:var(--faint);border-radius:6px;font-size:12px;padding:2px 7px;cursor:pointer}
+  .slot-row .rm:hover{color:#e08f8f;border-color:rgba(224,143,143,.5)}
+  .base-magic{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
+  .base-magic .bm{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:12px;color:var(--text)}
+  .base-magic .bm select{flex:1;min-width:0}
+  .tagchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:0}
+  .tagchips .chip{cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11.5px;color:var(--text);background:rgba(255,255,255,.03)}
+  .tagchips .chip.bad{border-color:rgba(212,121,106,.55);color:#e9a79b;background:rgba(212,121,106,.1)}
+  .tagchips .chip small{color:var(--faint);margin-left:4px}
+  .picker-head{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--dim)}
+  .picker-head input{flex:1 1 auto;padding:5px 8px;font-size:11.5px}
+  .picker-head .cnt{color:var(--gold);white-space:nowrap}
+  .picker-list{max-height:190px;overflow:auto;display:flex;flex-direction:column;gap:3px;padding-right:2px}
+  .skill-grid{display:flex;flex-direction:column;gap:6px}
+  .sk-row{display:grid;grid-template-columns:1fr 40px 40px;gap:6px 4px;align-items:center;padding:3px 0}
+  .sk-row .sk-tip{grid-column:1/-1;font-size:10px;color:var(--faint);margin:-1px 0 3px}
+  .sk-row .sk-name{font-size:12px}
+  .skill-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}
+  @media (max-width:1100px){ .skill-groups{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:640px){ .skill-groups{grid-template-columns:minmax(0,1fr)} }
+  .sk-group{border:1px solid var(--line);border-radius:10px;padding:10px 12px 4px;background:rgba(255,255,255,.015)}
+  .sk-group-head{font-size:12px;color:var(--goldsoft);margin-bottom:7px;letter-spacing:.04em}
+  .sk-group-head small{color:var(--faint);font-weight:400;margin-left:6px}
+  .ed-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .ed-actions{display:flex;gap:8px}
+  .base-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+  .base-card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:rgba(255,255,255,.02)}
+  .base-card h4{margin:0 0 9px;font-size:13px;color:var(--text);font-weight:600;display:flex;align-items:center;gap:8px}
+  .bm-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding:3px 0}
+  .bm-meta{color:var(--faint);font-size:11px}
+  .seg{display:grid;gap:6px;margin:8px 0 2px}
+  .seg-item{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:7px 9px;cursor:pointer}
+  .seg-item small{display:block;color:var(--faint);font-size:11px;line-height:1.5}
+  .seg-item:has(input:checked){border-color:rgba(207,166,77,.55);background:rgba(207,166,77,.06)}
+  .ex-tag{color:#e0a94a;border:1px solid rgba(224,169,74,.5);border-radius:6px;padding:1px 6px;font-size:10px;margin-left:6px}
+  .roster .extra{color:#e0a94a}
+  .sk-row input.free{border-color:rgba(207,166,77,.35);background:rgba(207,166,77,.05)}
+  .sk-name{font-size:12.5px;color:var(--text)}
+  .sk-row input{text-align:center;padding:4px 6px;font-size:13px}
+  .sk-row input.free{border-color:rgba(207,166,77,.28)}
+  .sk-row .brk{display:none}
+  .sk-tip{font-size:11px;color:var(--faint);text-align:right}
+  .motion-fixed{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line-soft);
+    border-radius:9px;background:rgba(207,166,77,.05);margin-bottom:10px;font-size:13px}
+  .motion-fixed .hint{margin:0;flex:1 0 100%}
+  .motion-styles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .motion-styles .chip{cursor:pointer;border-color:rgba(207,166,77,.3)}
+  .motion-styles .chip:hover{color:var(--gold);border-color:rgba(207,166,77,.6)}
+  .pick{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;font-size:12px;color:var(--text);
+    padding:5px 4px;border-radius:6px;cursor:pointer}
+  .pick:hover{background:rgba(255,255,255,.035)}
+  .pick input{width:auto;accent-color:#cfa64f}
+  .brk{display:block;color:var(--faint);font-size:10.5px;margin-top:2px}
+  .msg{font-size:12px;margin-top:10px;min-height:17px}
+  .msg.ok{color:var(--ok)}
+  .msg.bad{color:var(--bad)}
+  .empty{color:var(--faint);font-size:12px;padding:8px 0}
+</style>
+<script src="browser-api.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="mark">档</div>
+    <div>
+      <h1>狩魂档案</h1>
+      <p>新建 / 编辑 / Excel 导入 · 栏目对齐《狩魂者车卡器》与 V1.4 空白卡第一页</p>
+    </div>
+    <nav class="rooms"><a href="index.html">书房</a><a href="dice.html">骰娘</a><a href="lookup.html">资料馆</a><a href="cards.html">狩魂档案</a><a href="combat.html">战斗辅助</a><a href="monsters.html">工坊</a></nav><a class="back" href="index.html">← 书房</a>
+  </div>
+
+  <main>
+    <section>
+      <h2>档案册</h2>
+      <div class="roster" id="roster"></div>
+      <div class="btn-row">
+        <button class="btn" id="btnNew" type="button">＋ 新建</button>
+        <label class="btn" for="fileXlsx" style="margin:0">Excel 导入</label>
+        <input id="fileXlsx" type="file" accept=".xlsx,.xlsm" hidden>
+      </div>
+      <p class="hint">Excel 用《狩魂者空白卡正式版V1.4》当底，第一页填了什么就读什么。同名导入会覆盖。</p>
+    </section>
+
+    <section>
+      <div class="ed-head">
+        <h2 id="edTitle">新建档案</h2>
+        <div class="ed-actions">
+          <button class="btn primary" id="btnSave" type="submit" form="form">保存</button>
+          <button class="btn danger" id="btnDel" type="button">删除</button>
+        </div>
+      </div>
+      <form id="form" autocomplete="off">
+
+        <details class="group" open>
+          <summary>基本信息</summary>
+          <div class="fields">
+            <label>姓名<input id="fName" maxlength="24" placeholder="必填"></label>
+            <label>代号<input id="fCode" maxlength="24" placeholder="组织代号 / 诨名"></label>
+            <label>性别<input id="fGender" maxlength="8"></label>
+            <label>年龄<input id="fAge" maxlength="8"></label>
+            <label>业力标签
+              <span class="input-row">
+                <select id="fKarma"></select>
+                <button class="btn tiny" id="btnKarmaRoll" type="button" title="1d6 选组 · 1d8 选行">🎲 1d6+1d8</button>
+              </span>
+            </label>
+          </div>
+          <div class="fields two" style="margin-top:11px">
+            <label>狩魂羁绊<textarea id="fBond" rows="3" placeholder="你为什么走上这条路"></textarea></label>
+            <label>背景故事<textarea id="fBackground" rows="3" placeholder="出身、遭遇、放不下的事"></textarea></label>
+          </div>
+        </details>
+
+        <details class="group" open>
+          <summary>属性与派生 <small>等级 E–SSS+，强度 = ⌊属性/2⌋</small></summary>
+          <div class="fields">
+            <label>体魄（1–9）<input id="fBody" type="number" min="1" max="9" value="3"></label>
+            <label>智慧（1–9）<input id="fMind" type="number" min="1" max="9" value="3"></label>
+            <label>心魂（1–9）<input id="fHeart" type="number" min="1" max="9" value="3"></label>
+          </div>
+          <div class="grade-line" id="dGrades">体魄 E · 智慧 E · 心魂 E</div>
+          <div class="derived">
+            <div><span>属性强度</span><b id="dStr">0 / 0 / 0</b></div>
+            <div><span>生命</span><b id="dLife">5</b></div>
+            <div><span>灵力</span><b id="dSpirit">8</b></div>
+            <div><span>灵识等级</span><b id="dLevel">3</b></div>
+            <div><span>技能点 已用 / 总数</span><b id="dPoints">0 / 0</b></div>
+          </div>
+          <div class="miles" id="dMiles"></div>
+          <ul class="rewards" id="dRewards"></ul>
+          <div class="fields" style="margin-top:11px">
+            <label>初始时髦值<input id="fStyleStart" type="number" min="0" max="999" value="10"></label>
+        <label>时髦值上限<input id="fStyleMax" type="number" min="0" max="999" value="100"></label>
+            <label>道具点上限<input id="fItemPoints" type="number" min="0" max="99" value="3"></label>
+            <label>事件业力<input id="fEventKarma" type="number" min="-99" max="99" value="0"></label>
+          </div>
+        </details>
+
+        <details class="group" open>
+          <summary>技能 <small>等级 = 属性附加（固定）+ 自由分配（花技能点）</small></summary>
+          <div class="skill-groups" id="skillGrid">
+            <div class="sk-group">
+              <div class="sk-group-head">体魄系 <small>运动</small></div>
+              <div class="sk-row"><span class="sk-name">运动</span><input id="sk-athletics" type="number" readonly tabindex="-1"><span class="brk" id="brk-athletics"></span><input class="free" id="free-athletics" data-skill="athletics" type="number" min="0" max="9" value="0" placeholder="自由"><span class="sk-tip" id="sk-tip-athletics">附加 0</span></div>
+            </div>
+            <div class="sk-group">
+              <div class="sk-group-head">智慧系 <small>操作 · 隐秘 · 调查</small></div>
+              <div class="sk-row"><span class="sk-name">操作</span><input id="sk-drive" type="number" readonly tabindex="-1"><span class="brk" id="brk-drive"></span><input class="free" id="free-drive" data-skill="drive" type="number" min="0" max="9" value="0" placeholder="自由"><span class="sk-tip" id="sk-tip-drive">附加 0</span></div>
+              <div class="sk-row"><span class="sk-name">隐秘</span><input id="sk-stealth" type="number" readonly tabindex="-1"><span class="brk" id="brk-stealth"></span><input class="free" id="free-stealth" data-skill="stealth" type="number" min="0" max="9" value="0" placeholder="自由"><span class="sk-tip" id="sk-tip-stealth">附加 0</span></div>
+              <div class="sk-row"><span class="sk-name">调查</span><input id="sk-investigate" type="number" readonly tabindex="-1"><span class="brk" id="brk-investigate"></span><input class="free" id="free-investigate" data-skill="investigate" type="number" min="0" max="9" value="0" placeholder="自由"><span class="sk-tip" id="sk-tip-investigate">附加 0</span></div>
+            </div>
+            <div class="sk-group">
+              <div class="sk-group-head">心魂系 <small>洞察 · 说服</small></div>
+              <div class="sk-row"><span class="sk-name">洞察</span><input id="sk-insight" type="number" readonly tabindex="-1"><span class="brk" id="brk-insight"></span><input class="free" id="free-insight" data-skill="insight" type="number" min="0" max="9" value="0" placeholder="自由"><span class="sk-tip" id="sk-tip-insight">附加 0</span></div>
+              <div class="sk-row"><span class="sk-name">说服</span><input id="sk-persuade" type="number" readonly tabindex="-1"><span class="brk" id="brk-persuade"></span><input class="free" id="free-persuade" data-skill="persuade" type="number" min="0" max="9" value="0" placeholder="自由"><span class="sk-tip" id="sk-tip-persuade">附加 0</span></div>
+            </div>
+            <div class="sk-group">
+              <div class="sk-group-head">共通 <small>狩魂学识（无属性附加）</small></div>
+              <div class="sk-row"><span class="sk-name">狩魂学识</span><input id="sk-soulhunt" type="number" readonly tabindex="-1"><span class="brk" id="brk-soulhunt"></span><input class="free" id="free-soulhunt" data-skill="soulhunt" type="number" min="0" max="9" value="0" placeholder="自由"><span class="sk-tip" id="sk-tip-soulhunt">附加 0</span></div>
+            </div>
+          </div>
+          <p class="hint" id="dSkillHint">技能点 = 智慧 − 1</p>
+        </details>
+
+        <details class="group" open>
+          <summary>专长 <small>灵识 10 / 16 各给 1 项，最多 2 项</small></summary>
+          <div class="fields two">
+            <label>专长 1<select id="feat1Name" class="tag-select"></select></label>
+            <label>专长 2<select id="feat2Name" class="tag-select"></select></label>
+          </div>
+          <div class="fields two" style="margin-top:11px">
+            <label>专长 1 描述<textarea id="feat1Desc" rows="3" placeholder="选专长后自动填入，可改"></textarea></label>
+            <label>专长 2 描述<textarea id="feat2Desc" rows="3" placeholder="选专长后自动填入，可改"></textarea></label>
+          </div>
+        </details>
+
+        <details class="group" open>
+          <summary>灵魂武器 <small>灵识 12 获得；印记最多 4 个</small></summary>
+          <div class="fields">
+            <label>武器名称<input id="wpName" maxlength="24"></label>
+            <label>外形描述<input id="wpLook" maxlength="60"></label>
+          </div>
+          <div class="fields" style="margin-top:11px">
+            <label>印记 1<select id="mark1" class="tag-select"></select></label>
+            <label>印记 2<select id="mark2" class="tag-select"></select></label>
+            <label>印记 3<select id="mark3" class="tag-select"></select></label>
+            <label>印记 4<select id="mark4" class="tag-select"></select></label>
+          </div>
+          <p class="hint">四个空位，留空即未选；同一印记重复选只记一次。</p>
+        </details>
+
+        <details class="group" open>
+          <summary>灵能力 <small>专精从通用效果里选；标签写在描述【】里</small></summary>
+          <div class="fields two">
+            <label>灵能力名称<input id="abName" maxlength="24"></label>
+            <label>灵能力标签（逗号分隔）<input id="fTags" placeholder="警觉, 冷读"></label>
+          </div>
+          <div class="tagchips" id="tagChips"></div>
+          <p class="hint">点标签可标为「劣势」；劣势标签 DH 需要时激活，让该次检定减骰。</p>
+          <div class="fields two" style="margin-top:11px">
+            <label>灵能力描述 <button class="btn tiny" id="btnExtract" type="button" style="margin-left:auto">从【】提取标签</button>
+              <textarea id="abDesc" rows="3" placeholder="80 字以内，标签写在【】里，如【警觉】【冷读】"></textarea></label>
+            <div>
+              <label>专精 1<select id="spec1" class="tag-select"></select></label>
+              <label style="margin-top:11px">专精 2<select id="spec2" class="tag-select"></select></label>
+              <p class="hint" style="margin-top:7px">专精从「通用效果」里选，两个空位。</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="group" open>
+          <summary>绝技 <small>灵识 14 得一挡、18 得二挡；选完自动填效果与描述，可改</small></summary>
+          <div class="fields two">
+            <label>一挡绝技<select id="ult1Name" class="tag-select"></select></label>
+            <label>二挡绝技<select id="ult2Name" class="tag-select"></select></label>
+          </div>
+          <div class="fields two" style="margin-top:8px">
+            <label>一挡 自定义名称<input id="ult1Custom" maxlength="30" placeholder="留空则用表里的名字"></label>
+            <label>二挡 自定义名称<input id="ult2Custom" maxlength="30" placeholder="留空则用表里的名字"></label>
+          </div>
+          <p class="hint" id="ult1Meta">选择一挡绝技后显示对应魂魄与职能</p>
+          <div class="fields two" style="margin-top:8px">
+            <label>一挡 效果<textarea id="ult1Effect" rows="2" placeholder="选绝技后自动填入"></textarea></label>
+            <label>二挡 效果<textarea id="ult2Effect" rows="2" placeholder="选绝技后自动填入"></textarea></label>
+          </div>
+          <div class="fields two" style="margin-top:11px">
+            <label>一挡 描述（可个性化改写）<textarea id="ult1Desc" rows="4"></textarea></label>
+            <label>二挡 描述（可个性化改写）<textarea id="ult2Desc" rows="4"></textarea></label>
+          </div>
+          <input id="ult1Type" type="hidden"><input id="ult2Type" type="hidden">
+        </details>
+
+        <details class="group" open>
+          <summary>武技 / 术法 <small>从资料馆的列表里勾选</small></summary>
+          <div class="fields two">
+            <div>
+              <div class="slot-head"><span>武技槽位 <small>体魄强度 + 1，可加</small></span>
+                <button class="btn tiny" id="btnAddMartial" type="button">＋ 加槽位</button></div>
+              <div id="martialSlots" class="slot-list"></div>
+            </div>
+            <div>
+              <div class="slot-head"><span>术法槽位 <small>智慧强度 + 1，可加</small></span>
+                <button class="btn tiny" id="btnAddMagic" type="button">＋ 加槽位</button></div>
+              <div id="magicSlots" class="slot-list"></div>
+            </div>
+          </div>
+          <div class="base-grid">
+            <div class="base-card">
+              <h4>基础武技 <span class="badge tone">固定 · 不占槽位</span></h4>
+              <div class="bm-row"><b>常规武技</b><span class="bm-meta">无消耗 · 单一 · 灵能辅助</span></div>
+              <p class="hint">检定成功时对目标造成【物理伤害】。人人都会，默认激活。</p>
+            </div>
+            <div class="base-card">
+              <h4>基础术法 <span class="badge tone">固定 · 不占槽位</span></h4>
+              <div class="bm-row"><b>灵迹</b><span class="bm-meta">2 点灵力值 · 效果术法 · 基础</span></div>
+              <p class="hint">默认激活，不可取消。</p>
+              <div class="seg" id="baseMagicSeg">
+                <label class="seg-item"><input type="radio" name="baseMagic" id="bmNingbao" value="凝爆" checked>
+                  <span><b>凝爆</b><small>攻击术法【体魄】· 对目标造成灵识伤害</small></span></label>
+                <label class="seg-item"><input type="radio" name="baseMagic" id="bmChaogan" value="超感">
+                  <span><b>超感</b><small>效果术法 · 获得一个感知效果</small></span></label>
+              </div>
+              <p class="hint" id="bmHint">当前激活：凝爆</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="group" open>
+          <summary>时髦动作 <small>固定「超灵觉醒」；5 档各可挂一个动作</small></summary>
+          <div class="motion-fixed">
+            <span class="badge tone">50 时髦值</span>
+            <b>超灵觉醒</b>
+            <span class="hint">攻击检定中加骰骰值翻倍，再掷 1d6 得经验值（通用动作，人人可用）</span>
+          </div>
+          <div class="motion-styles" id="motionStyles"></div>
+          <div class="fields" id="motionSlots">
+            <label>5 时髦值<select id="mot5" class="tag-select" data-cost="5"></select></label>
+            <label>10 时髦值<select id="mot10" class="tag-select" data-cost="10"></select></label>
+            <label>15 时髦值<select id="mot15" class="tag-select" data-cost="15"></select></label>
+            <label>20 时髦值<select id="mot20" class="tag-select" data-cost="20"></select></label>
+            <label>25 时髦值<select id="mot25" class="tag-select" data-cost="25"></select></label>
+          </div>
+          <p class="hint" id="motHint">先点上面的风格，一键把该风格 5 个档位的动作填进对应栏位；也可以逐档手动选。</p>
+        </details>
+
+        <details class="group" open>
+          <summary>经历标签与备注 <small>从 48 条羁绊里挑，最多 3 个</small></summary>
+          <div class="fields">
+            <label>经历标签 1<select id="tag1" class="tag-select"></select><span class="brk" id="brkTag1"></span></label>
+            <label>经历标签 2<select id="tag2" class="tag-select"></select><span class="brk" id="brkTag2"></span></label>
+            <label>经历标签 3<select id="tag3" class="tag-select"></select><span class="brk" id="brkTag3"></span></label>
+          </div>
+          <div class="fields one" style="margin-top:11px">
+            <label>备注<textarea id="fRemark" rows="2" placeholder="给 DH 看的一句话"></textarea></label>
+          </div>
+        </details>
+
+        <details class="group" open>
+          <summary>登记信息</summary>
+          <div class="fields one">
+            <label>一句话摘要（显示在名单里）<input id="fNote" maxlength="60" placeholder="代号 / 性别 / 年龄 / 团名"></label>
+          </div>
+        </details>
+
+        <div class="msg" id="msg"></div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  const SKILLS = ["athletics", "drive", "stealth", "investigate", "insight", "persuade", "soulhunt"];
+  const SKILL_CN = { athletics: "运动", drive: "操作", stealth: "隐秘", investigate: "调查",
+    insight: "洞察", persuade: "说服", soulhunt: "狩魂学识" };
+  const SKILL_ATTR = { 运动: "体魄", 操作: "智慧", 隐秘: "智慧", 调查: "智慧",
+    洞察: "心魂", 说服: "心魂", 狩魂学识: null };
+  const ATTRS = ["体魄", "智慧", "心魂"];
+  const BOND_GROUPS = ["家族", "关系", "宿命", "个性", "思潮", "纽带"];
+  const KINDS = [];
+
+  const $ = (id) => document.getElementById(id);
+  const msg = (text, ok) => {
+    const el = $("msg");
+    el.textContent = text || "";
+    el.className = "msg" + (text ? (ok ? " ok" : " bad") : "");
+  };
+
+  let cards = [];
+  let current = "";
+  let presets = [];
+  let extras = { motions: { entries: [] }, bonds: { entries: [] } };
+  let ruleData = null;
+  const picks = { 武技: new Set(), 术法: new Set(), 时髦动作: new Set(), 印记: new Set(), 专精: new Set() };
+let martialExtra = 0;
+let magicExtra = 0;
+  const PICK_MAX = { 印记: 4 };
+  const DEFAULT_PICKS = { 武技: ["常规武技"], 术法: ["灵迹"], 时髦动作: ["超灵觉醒"] };
+  let rawProfile = {};
+  let disTags = new Set();
+  let effects = [];
+
+  const num = (id, fallback) => {
+    const el = $(id);
+    const v = parseInt(el ? el.value : "", 10);
+    return isNaN(v) ? (fallback === undefined ? 0 : fallback) : v;
+  };
+  const text = (id) => (($(id) && $(id).value) || "").trim();
+  const strength = (v) => Math.floor(v / 2);
+  const grade = (v) => (ruleData && ruleData.grades[v - 1] ? ruleData.grades[v - 1].grade : "");
+  const splitList = (value) =>
+    (value || "").split(/[\n,，、;；]/).map((s) => s.trim()).filter(Boolean);
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+  }
+  function escapeAttr(s) { return escapeHtml(s).replace(/'/g, "&#39;"); }
+
+  function attrsNow() {
+    return {
+      "体魄": Math.max(1, Math.min(9, num("fBody", 3))),
+      "智慧": Math.max(1, Math.min(9, num("fMind", 3))),
+      "心魂": Math.max(1, Math.min(9, num("fHeart", 3))),
+    };
+  }
+  function freeNow(k) {
+    return Math.max(0, num("free-" + k, 0));
+  }
+  function totalSkill(k, attrs) {
+    return bonus(SKILL_CN[k], attrs) + freeNow(k);
+  }
+  function skillsNow() {
+    const attrs = attrsNow();
+    const out = {};
+    SKILLS.forEach((k) => { out[SKILL_CN[k]] = totalSkill(k, attrs); });
+    return out;
+  }
+  function bonus(skill, attrs) {
+    const which = SKILL_ATTR[skill];
+    return which ? strength(attrs[which]) : 0;
+  }
+  function freePoints(skill, level, attrs) {
+    return Math.max(0, level - bonus(skill, attrs));
+  }
+
+  function refreshDerived() {
+    const attrs = attrsNow();
+    const skills = skillsNow();
+    const level = attrs["体魄"] + attrs["智慧"] + attrs["心魂"];
+    if ($("fSpiritLevel")) $("fSpiritLevel").value = level;
+
+    $("dGrades").innerHTML = ATTRS.map((a) =>
+      escapeHtml(a) + " <b>" + attrs[a] + " → " + grade(attrs[a]) + "</b>（强度 " + strength(attrs[a]) + "）"
+    ).join(" ｜ ");
+
+    $("dStr").textContent = ATTRS.map((a) => strength(attrs[a])).join(" / ");
+    $("dLife").textContent = 5 + strength(attrs["体魄"]);
+    $("dSpirit").textContent = 5 + attrs["智慧"] * 2 + attrs["心魂"];
+    $("dLevel").textContent = level;
+
+    const budget = Math.max(0, attrs["智慧"] - 1);
+    let used = 0;
+    SKILLS.forEach((k) => {
+      const cn = SKILL_CN[k];
+      const b = bonus(cn, attrs);
+      const free = freeNow(k);
+      used += free;
+      const el = $("brk-" + k);
+      if (el) el.textContent = "附加 " + b;
+      const tip = $("sk-tip-" + k);
+      if (tip) tip.textContent = "附加 " + b;
+      const box = $("sk-" + k);
+      if (box) box.value = b + free;
+    });
+    const pts = $("dPoints");
+    pts.textContent = used + " / " + budget;
+    pts.style.color = used > budget ? "var(--bad)" : "var(--gold)";
+    $("dSkillHint").textContent = used > budget
+      ? "技能点超了：" + used + " / " + budget + "，请减少自由分配"
+      : "技能点 = 智慧 − 1 = " + budget + "；已用 " + used + "，剩 " + (budget - used);
+
+    const miles = $("dMiles");
+    if (ruleData) {
+      miles.innerHTML = ruleData.milestones.map((m) =>
+        '<span class="mile' + (level >= m.level ? " on" : "") + '">' + m.level + " · " + escapeHtml(m.reward) + "</span>"
+      ).join("");
+      const lines = ["通用 E：" + ruleData.e_reward];
+      ATTRS.forEach((a) => {
+        const table = (ruleData.rewards && ruleData.rewards[a]) || {};
+        Object.keys(table).map(Number).sort((x, y) => x - y).forEach((v) => {
+          if (v <= attrs[a]) lines.push(a + " " + (ruleData.grades[v - 1] || {}).grade + "：" + table[v]);
+        });
+      });
+      $("dRewards").innerHTML = lines.map((t) => "<li>" + escapeHtml(t) + "</li>").join("");
+    }
+    if ($("bmNingbao")) syncBaseMagic();
+  }
+
+  /* ---------- 选择器 ---------- */
+  function fillPicker(boxId, items, kind, cntId) {
+    const box = $(boxId);
+    box.innerHTML = items.map((it) =>
+      '<label class="pick" title="' + escapeAttr(it.title || it.sub || "") + '"><input type="checkbox" data-name="'
+      + escapeAttr(it.name) + '">'
+      + "<span>" + escapeHtml(it.name) + "</span>"
+      + "<small>" + escapeHtml(it.sub || "") + "</small></label>"
+    ).join("");
+    box.querySelectorAll("input").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const max = PICK_MAX[kind];
+        if (cb.checked && max && picks[kind].size >= max) {
+          cb.checked = false;
+          msg("「" + kind + "」最多选 " + max + " 个", false);
+          return;
+        }
+        if (cb.checked) picks[kind].add(cb.dataset.name);
+        else picks[kind].delete(cb.dataset.name);
+        syncCount(kind);
+      });
+    });
+    syncCount(kind);
+  }
+
+  const CNT_ID = { 武技: "cntMartials", 术法: "cntMagics", 时髦动作: "cntStyles", 印记: "cntMarks", 专精: "cntSpecs" };
+  function syncCount(kind) {
+    const id = CNT_ID[kind];
+    if (!$(id)) return;
+    const max = PICK_MAX[kind];
+    $(id).textContent = "已选 " + picks[kind].size + (max ? " / " + max : "");
+  }
+
+  function slotOptions(items) {
+    return '<option value="">（空）</option>'
+      + items.map((it) => '<option value="' + escapeAttr(it.name) + '">' + escapeHtml(it.name) + "</option>").join("");
+  }
+
+  function buildMarkSelects() {
+    [1, 2, 3, 4].forEach((i) => {
+      const sel = $("mark" + i);
+      if (!sel) return;
+      sel.innerHTML = slotOptions(markItems);
+    });
+  }
+
+  function buildSpecSelects() {
+    [1, 2].forEach((i) => {
+      const sel = $("spec" + i);
+      if (!sel) return;
+      sel.innerHTML = slotOptions(specItems);
+    });
+  }
+
+  function baseMagicNames() {
+    return [($("bmNingbaoName") || {}).value, ($("bmChaoganName") || {}).value].filter(Boolean);
+  }
+
+  function slotCount(kind) {
+    const attrs = attrsNow();
+    const base = kind === "武技" ? strength(attrs["体魄"]) : strength(attrs["智慧"]);
+    const extra = kind === "武技" ? martialExtra : magicExtra;
+    return Math.max(1, base + 1) + extra;
+  }
+
+  function slotValues(kind) {
+    const box = $(kind === "武技" ? "martialSlots" : "magicSlots");
+    if (!box) return [];
+    return [...box.querySelectorAll("select")].map((sel) => sel.value).filter(Boolean);
+  }
+
+  function fillBaseSelects() { syncBaseMagic(); }
+
+  function baseMagicList() {
+    const out = ["灵迹"];
+    const attrs = attrsNow();
+    if (attrs["智慧"] >= 5) { out.push("凝爆", "超感"); return out; }
+    if ($("bmChaogan") && $("bmChaogan").checked) out.push("超感");
+    else out.push("凝爆");
+    return out;
+  }
+
+  function syncBaseMagic() {
+    const attrs = attrsNow();
+    const auto = attrs["智慧"] >= 5;
+    ["bmNingbao", "bmChaogan"].forEach((id) => { if ($(id)) $(id).disabled = auto; });
+    if (auto) { $("bmNingbao").checked = true; $("bmChaogan").checked = true; }
+    const hint = $("bmHint");
+    if (hint) {
+      hint.textContent = auto
+        ? "智慧 ≥ 5：凝爆与超感都激活（不可改）"
+        : "当前激活：灵迹 + " + ($("bmChaogan") && $("bmChaogan").checked ? "超感" : "凝爆");
+    }
+  }
+
+  function applySlots(kind, values) {
+    const attr = kind === "武技" ? "体魄" : "智慧";
+    const base = Math.max(1, strength(attrsNow()[attr]) + 1);
+    const extra = Math.max(0, values.length - base);
+    if (kind === "武技") martialExtra = extra; else magicExtra = extra;
+    buildSlots();
+    const box = $(kind === "武技" ? "martialSlots" : "magicSlots");
+    const sels = [...box.querySelectorAll("select")];
+    sels.forEach((sel, i) => { sel.value = values[i] || ""; });
+  }
+
+  function buildSlots() {
+    fillBaseSelects();
+    [["武技", "martialSlots", martialItems], ["术法", "magicSlots", magicItems]].forEach(([kind, boxId, items]) => {
+      const box = $(boxId);
+      if (!box) return;
+      const count = slotCount(kind);
+      const current = slotValues(kind);
+        const baseCount = count - (kind === "武技" ? martialExtra : magicExtra);
+      box.innerHTML = "";
+      for (let i = 0; i < count; i += 1) {
+        const extra = i >= baseCount;
+        const row = document.createElement("div");
+        row.className = "slot-row";
+        const sel = document.createElement("select");
+        sel.className = "tag-select";
+        sel.innerHTML = slotOptions(items);
+        sel.value = current[i] || "";
+        row.className = extra ? "slot-row is-extra" : "slot-row";
+        const tag = document.createElement("span");
+        tag.className = "extra";
+        tag.textContent = extra ? "额外" : "";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rm";
+        btn.textContent = "×";
+        btn.title = "清空这一槽位";
+        btn.addEventListener("click", () => { sel.value = ""; });
+        row.appendChild(sel);
+        row.appendChild(tag);
+        row.appendChild(btn);
+        box.appendChild(row);
+      }
+    });
+  }
+
+  function buildPickers() {
+    const cut = (t, n) => {
+      const clean = String(t || "").replace(/\s+/g, " ").trim();
+      return clean.length > n ? clean.slice(0, n) + "…" : clean;
+    };
+    const brief = (parts) => parts.filter(Boolean).join(" · ");
+    const martial = presets.filter((p) => p.kind === "武技").map((p) => ({
+      name: p.name,
+      sub: brief([p.cost, (p.tags || []).join("/") || "武技", cut(p.effect, 22)]),
+      title: p.effect || "",
+    }));
+    const magic = presets.filter((p) => p.kind === "术法").map((p) => ({
+      name: p.name,
+      sub: brief([p.cost, [p.type, p.category].filter(Boolean).join("/"), cut(p.effect, 22)]),
+      title: p.effect || "",
+    }));
+    const styles = (extras.motions.entries || []).map((m) => ({
+      name: m.name,
+      sub: brief([m.cost + " 时髦值", m.style, cut(m.effect, 22)]),
+      title: m.effect || "",
+    }));
+    const marks = (extras.marks.entries || []).map((m) => ({ name: m.name, sub: m.effect || "" }));
+    const specs = (effects || []).map((e) => ({ name: e.name, sub: e.polarity || "" }));
+    martialItems = presets.filter((p) => p.kind === "武技");
+    magicItems = presets.filter((p) => p.kind === "术法");
+    markItems = extras.marks.entries || [];
+    specItems = effects || [];
+    buildMarkSelects();
+    buildSpecSelects();
+    buildSlots();
+    motionItems = (extras.motions.entries || []);
+    buildMotionUI();
+    buildTableSelects();
+  }
+
+  let martialItems = [];
+  let magicItems = [];
+  let markItems = [];
+  let specItems = [];
+  let motionItems = [];
+  let featItems = [];
+  let ultItems = [];
+
+  function fillSelect(sel, items, placeholder, valueKey) {
+    if (!sel) return;
+    sel.innerHTML = '<option value="">' + placeholder + "</option>"
+      + items.map((it) => '<option value="' + escapeAttr(it[valueKey || "name"]) + '">'
+          + escapeHtml(it[valueKey || "name"]) + "</option>").join("");
+  }
+
+  function buildMotionUI() {
+    const chips = $("motionStyles");
+    const styles = [...new Set(motionItems.map((m) => m.style))];
+    chips.innerHTML = styles.map((st) =>
+      '<button type="button" class="chip" data-style="' + escapeAttr(st) + '">' + escapeHtml(st) + "</button>"
+    ).join("");
+    chips.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => applyStyle(btn.dataset.style));
+    });
+    [5, 10, 15, 20, 25].forEach((cost) => {
+      const sel = $("mot" + cost);
+      if (!sel) return;
+      const rows = motionItems.filter((m) => Number(m.cost) === cost);
+      sel.innerHTML = '<option value="">（空）</option>'
+        + rows.map((m) => '<option value="' + escapeAttr(m.name) + '">'
+            + escapeHtml(m.name) + " · " + escapeHtml(m.style) + "</option>").join("");
+    });
+  }
+
+  function applyStyle(style) {
+    const rows = motionItems.filter((m) => m.style === style);
+    let hit = 0;
+    rows.forEach((m) => {
+      const sel = $("mot" + m.cost);
+      if (sel) { sel.value = m.name; hit += 1; }
+    });
+    msg("已按「" + style + "」填入 " + hit + " 个档位", true);
+  }
+
+  function motionPicks() {
+    const picked = [];
+    [5, 10, 15, 20, 25].forEach((cost) => {
+      const sel = $("mot" + cost);
+      if (sel && sel.value) picked.push(sel.value);
+    });
+    return ["超灵觉醒"].concat(picked.filter((n, i) => picked.indexOf(n) === i && n !== "超灵觉醒"));
+  }
+
+  function buildTableSelects() {
+    featItems = (window.__feats && window.__feats.entries) || [];
+    ultItems = (window.__ults && window.__ults.entries) || [];
+    const featOpts = '<option value="">（空）</option>'
+      + featItems.map((f) => '<option value="' + escapeAttr(f.name) + '">' + escapeHtml(f.name) + "</option>").join("");
+    ["feat1Name", "feat2Name"].forEach((id) => { if ($(id)) $(id).innerHTML = featOpts; });
+    ["ult1Name", "ult2Name"].forEach((id) => {
+      const sel = $(id);
+      if (!sel) return;
+      const grade = id === "ult1Name" ? "一挡" : "二挡";
+      sel.innerHTML = '<option value="">（空）</option>'
+        + ultItems.filter((u) => u.grade === grade).map((u) =>
+            '<option value="' + escapeAttr(u.name) + '">' + escapeHtml(u.name) + " · " + escapeHtml(u.soul) + "</option>"
+          ).join("");
+    });
+    [["feat1Name", "feat1Desc"], ["feat2Name", "feat2Desc"]].forEach(([n, d]) => {
+      const sel = $(n);
+      if (!sel || sel.__wired) return;
+      sel.__wired = true;
+      sel.addEventListener("change", () => {
+        const item = featItems.find((f) => f.name === sel.value);
+        if (item && $(d)) $(d).value = item.desc || "";
+        refreshDerived();
+      });
+    });
+    [["ult1Name", "ult1"], ["ult2Name", "ult2"]].forEach(([n, pfx]) => {
+      const sel = $(n);
+      if (!sel || sel.__wired) return;
+      sel.__wired = true;
+      sel.addEventListener("change", () => {
+        const item = ultItems.find((u) => u.name === sel.value);
+        if (!item) { $(pfx + "Meta") && 0; return; }
+        $(pfx + "Type").value = item.grade || "";
+        $(pfx + "Effect").value = item.effect || "";
+        $(pfx + "Desc").value = (item.desc || "") + (item.duty ? "\n\n司掌：" + item.duty : "");
+        if (pfx === "ult1" && $("ult1Meta")) {
+          $("ult1Meta").textContent = "对应" + item.soul + " · " + item.duty;
+        }
+      });
+    });
+  }
+
+  function checkPicks(kind, values) {
+    const id = { 武技: "pickMartials", 术法: "pickMagics", 印记: "pickMarks", 专精: "pickSpecs" }[kind];
+    const known = new Set([...$(id).querySelectorAll("input")].map((cb) => cb.dataset.name));
+    picks[kind] = new Set((values || []).filter((v) => known.size === 0 || known.has(v)));
+    $(id).querySelectorAll("input").forEach((cb) => {
+      cb.checked = picks[kind].has(cb.dataset.name);
+    });
+    syncCount(kind);
+  }
+
+  /* ---------- 灵能力标签 ---------- */
+  function renderTagChips() {
+    const box = $("tagChips");
+    if (!box) return;
+    const tags = splitList($("fTags").value);
+    [...disTags].forEach((t) => { if (tags.indexOf(t) < 0) disTags.delete(t); });
+    box.innerHTML = tags.length
+      ? tags.map((t) => '<span class="chip' + (disTags.has(t) ? " bad" : "") + '" data-tag="' + escapeAttr(t) + '">'
+          + escapeHtml(t) + (disTags.has(t) ? "<small>劣势</small>" : "") + "</span>").join("")
+      : '<span class="brk">描述里写了【】的话，点上面的按钮一键提取</span>';
+    box.querySelectorAll(".chip").forEach((el) => {
+      el.addEventListener("click", () => {
+        const t = el.dataset.tag;
+        if (disTags.has(t)) disTags.delete(t); else disTags.add(t);
+        renderTagChips();
+      });
+    });
+  }
+
+  function extractTags() {
+    const desc = text("abDesc");
+    const found = [];
+    const re = /【([^】]{1,20})】/g;
+    let m = re.exec(desc);
+    while (m) { if (found.indexOf(m[1]) < 0) found.push(m[1]); m = re.exec(desc); }
+    if (!found.length) { msg("描述里没找到【】标签", false); return; }
+    $("fTags").value = found.join(", ");
+    renderTagChips();
+    msg("提取到 " + found.length + " 个标签：" + found.join("、"), true);
+  }
+
+  /* ---------- 羁绊 / 经历标签 ---------- */
+  function bondByName(name) {
+    return (extras.bonds.entries || []).find((b) => b.name === name) || null;
+  }
+
+  function fillBondSelects() {
+    const bonds = extras.bonds.entries || [];
+    const karma = $("fKarma");
+    karma.innerHTML = '<option value="">（未选）</option>' + BOND_GROUPS.map((g) => {
+      const rows = bonds.filter((b) => b.group === g)
+        .map((b) => '<option value="' + escapeAttr(b.name) + '">' + escapeHtml(b.group + "·" + b.name) + "</option>");
+      return '<optgroup label="' + escapeHtml(g) + '">' + rows.join("") + "</optgroup>";
+    }).join("");
+
+    ["tag1", "tag2", "tag3"].forEach((id) => {
+      const sel = $(id);
+      sel.innerHTML = '<option value="">（不选）</option>' + BOND_GROUPS.map((g) => {
+        const rows = bonds.filter((b) => b.group === g)
+          .map((b) => '<option value="' + escapeAttr(b.name) + '"' + (b.has_tag ? "" : " disabled") + ">"
+            + escapeHtml(b.group + "·" + b.name) + (b.has_tag ? "" : "（无经历标签）") + "</option>");
+        return '<optgroup label="' + escapeHtml(g) + '">' + rows.join("") + "</optgroup>";
+      }).join("");
+      sel.addEventListener("change", () => showTagEffect(id));
+    });
+  }
+
+  function showTagEffect(id) {
+    const idx = { tag1: 1, tag2: 2, tag3: 3 }[id];
+    const bond = bondByName($(id).value);
+    const brk = $("brkTag" + idx);
+    if (!brk) return;
+    brk.textContent = bond ? (bond.has_tag ? bond.effect : "仅作初始羁绊，无经历标签") : "";
+  }
+
+  function applyKarma(name) {
+    const bond = bondByName(name);
+    if (!bond) return;
+    $("fKarma").value = name;
+    const bondBox = $("fBond");
+    const fill = (bond.desc || bond.meaning) + "（" + bond.group + "·" + bond.name + "）";
+    if (!bondBox.value.trim() || confirm("把狩魂羁绊填成「" + fill + "」？现有内容会被覆盖。")) {
+      bondBox.value = fill;
+    }
+  }
+
+  function rollKarma() {
+    const d6 = 1 + Math.floor(Math.random() * 6);
+    const d8 = 1 + Math.floor(Math.random() * 8);
+    const group = BOND_GROUPS[d6 - 1];
+    const bond = (extras.bonds.entries || []).find((b) => b.group === group && b.roll === d8);
+    if (!bond) { msg("羁绊表没找到对应行", false); return; }
+    $("fKarma").value = bond.name;
+    $("fBond").value = (bond.desc || bond.meaning) + "（" + bond.group + "·" + bond.name + "）";
+    msg("1d6=" + d6 + " → " + group + " · 1d8=" + d8 + " → " + bond.name + "：" + (bond.meaning || ""), true);
+  }
+
+  /* ---------- 档案读写 ---------- */
+  function renderRoster(selectName) {
+    const box = $("roster");
+    if (!cards.length) {
+      box.innerHTML = '<p class="empty">还没有档案。新建一份，或导入 Excel。</p>';
+      return;
+    }
+    box.innerHTML = cards.map((c) => {
+      const on = c.name === (selectName || current) ? "on" : "";
+      const prof = c.profile || {};
+      const mExtra = Number(c.martial_extra || prof.martial_extra || 0);
+      const gExtra = Number(c.magic_extra || prof.magic_extra || 0);
+      const bits = "生命 " + c.life + " · 灵力 " + c.spirit
+        + (c.martials && c.martials.length ? " · 武技 " + c.martials.length + (mExtra ? "（+" + mExtra + " 额外）" : "") : "")
+        + (c.magics && c.magics.length ? " · 术法 " + c.magics.length + (gExtra ? "（+" + gExtra + " 额外）" : "") : "");
+      return '<button type="button" class="' + on + '" data-name="' + escapeAttr(c.name) + '" title="'
+        + escapeAttr(c.note || "") + '">' + escapeHtml(c.name) + "<small>" + escapeHtml(bits) + "</small></button>";
+    }).join("");
+    box.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => loadCard(b.dataset.name)));
+  }
+
+  async function loadCards(selectName) {
+    const res = await requestDice("/api/cards").then((r) => r.json());
+    cards = res.cards || [];
+    renderRoster(selectName || current);
+    if (selectName) await loadCard(selectName);
+  }
+
+  function setValues(card) {
+    const p = card.profile || {};
+    const attrs = card.attributes || {};
+    const pick = (cn, en, fallback) => {
+      const v = attrs[cn] !== undefined ? attrs[cn] : attrs[en];
+      return v === undefined ? fallback : v;
+    };
+    const ability = p.spirit_ability || {};
+    const weapon = p.weapon || {};
+    const feats = p.feats || [];
+    const ults = p.ultimates || [];
+    const ult1 = ults[0] || {};
+    const ult2 = ults[1] || {};
+    const tags3 = p.experience_tags || [];
+
+    $("fName").value = card.name || "";
+    $("fCode").value = p.code || "";
+    $("fGender").value = p.gender || "";
+    $("fAge").value = p.age || "";
+    $("fBond").value = p.bond || "";
+    $("fBackground").value = p.background || "";
+
+    $("fBody").value = pick("体魄", "body", 3);
+    $("fMind").value = pick("智慧", "mind", 3);
+    $("fHeart").value = pick("心魂", "heart", 3);
+    $("fStyleStart").value = p.style_start === undefined ? 10 : p.style_start;
+    $("fStyleMax").value = p.style_max === undefined ? 100 : p.style_max;
+    $("fItemPoints").value = p.item_points === undefined ? 3 : p.item_points;
+    $("fEventKarma").value = p.event_karma === undefined ? 0 : p.event_karma;
+    rawProfile = p;
+    martialExtra = Number(p.martial_extra || 0);
+    magicExtra = Number(p.magic_extra || 0);
+
+    const sk = card.skills || {};
+    SKILLS.forEach((k) => {
+      const level = sk[SKILL_CN[k]] || 0;
+      const b = bonus(SKILL_CN[k], attrsNow());
+      $("free-" + k).value = Math.max(0, level - b);
+      $("sk-" + k).value = level;
+    });
+
+    $("feat1Name").value = (feats[0] || {}).name || "";
+    $("feat1Desc").value = (feats[0] || {}).desc || "";
+    $("feat2Name").value = (feats[1] || {}).name || "";
+    $("feat2Desc").value = (feats[1] || {}).desc || "";
+
+    $("wpName").value = weapon.name || "";
+    $("wpLook").value = weapon.appearance || "";
+
+    $("abName").value = ability.name || "";
+    $("abDesc").value = ability.desc || "";
+
+    $("ult1Name").value = ult1.name || "";
+    $("ult1Type").value = ult1.type || "";
+    $("ult1Effect").value = ult1.effect || "";
+    $("ult1Desc").value = ult1.desc || "";
+    $("ult2Name").value = ult2.name || "";
+    $("ult2Type").value = ult2.type || "";
+    $("ult2Effect").value = ult2.effect || "";
+    $("ult2Desc").value = ult2.desc || "";
+
+    applySlots("武技", (card.martials || []).filter((n) => n !== "常规武技"));
+    const magicAll = card.magics || [];
+    const isBase = (n) => n === "凝爆" || n === "超感" || n === "灵迹";
+    const magicRest = magicAll.filter((n) => !isBase(n));
+    if ($("bmChaogan")) $("bmChaogan").checked = magicAll.includes("超感");
+    if ($("bmNingbao")) $("bmNingbao").checked = magicAll.includes("凝爆") || !magicAll.includes("超感");
+    syncBaseMagic();
+    applySlots("术法", magicRest);
+    const slots = p.motion_slots || {};
+    const legacy = [];
+    (p.style_actions || []).forEach((name) => {
+      const item = motionItems.find((m) => m.name === name);
+      if (item && Number(item.cost) >= 5) legacy.push(item);
+    });
+    [5, 10, 15, 20, 25].forEach((cost) => {
+      const sel = $("mot" + cost);
+      if (!sel) return;
+      const v = slots[String(cost)] || slots[cost] || "";
+      const fallback = (legacy.find((m) => Number(m.cost) === cost) || {}).name || "";
+      sel.value = v || fallback;
+    });
+    if ($("ult1Meta")) {
+      const item = ultItems.find((u) => u.name === ($("ult1Name").value || ""));
+      $("ult1Meta").textContent = item
+        ? "对应" + item.soul + " · " + item.duty + " · 弹指间解放 " + (item.grade || "一挡")
+        : "选择一挡绝技后显示对应魂魄与职能";
+    }
+    const marks = (weapon.marks || []).slice(0, 4);
+    [1, 2, 3, 4].forEach((i) => { if ($("mark" + i)) $("mark" + i).value = marks[i - 1] || ""; });
+    const specs = (ability.specialties || []).slice(0, 2);
+    [1, 2].forEach((i) => { if ($("spec" + i)) $("spec" + i).value = specs[i - 1] || ""; });
+
+    $("ult1Custom").value = ult1.custom || "";
+    $("ult2Custom").value = ult2.custom || "";
+
+    // 业力标签：卡里的值可能不在表里，补一个选项
+    const karma = p.karma || "";
+    if (karma && ![...$("fKarma").options].some((o) => o.value === karma)) {
+      $("fKarma").add(new Option(karma + "（自定义）", karma));
+    }
+    $("fKarma").value = karma;
+
+    ["tag1", "tag2", "tag3"].forEach((id, i) => {
+      const value = tags3[i] || "";
+      const sel = $(id);
+      if (value && ![...sel.options].some((o) => o.value === value)) {
+        sel.add(new Option(value + "（自定义）", value));
+      }
+      sel.value = value;
+      showTagEffect(id);
+    });
+
+    $("fRemark").value = p.remark || "";
+    $("fNote").value = card.note || "";
+    let tagText = (card.tags || []).join(", ");
+    if (!tagText) {
+      const found = [];
+      const re = /【([^】]{1,20})】/g;
+      let m = re.exec($("abDesc").value || "");
+      while (m) { if (found.indexOf(m[1]) < 0) found.push(m[1]); m = re.exec($("abDesc").value || ""); }
+      tagText = found.join(", ");
+    }
+    $("fTags").value = tagText;
+    disTags = new Set(p.disadvantage_tags || []);
+    renderTagChips();
+  }
+
+  async function loadCard(name) {
+    const data = await requestDice("/api/cards/detail?name=" + encodeURIComponent(name)).then((r) => r.json());
+    if (!data.ok) { msg(data.error || "读取失败", false); return; }
+    current = data.card.name;
+    $("edTitle").textContent = "编辑 · " + current;
+    setValues(data.card);
+    renderRoster(current);
+    refreshDerived();
+    msg("");
+  }
+
+  function newCard() {
+    current = "";
+    $("edTitle").textContent = "新建档案";
+    $("form").reset();
+    ["fBody", "fMind", "fHeart"].forEach((id) => { $(id).value = 3; });
+    $("fStyleStart").value = 10; $("fStyleMax").value = 100;
+    $("fItemPoints").value = 3;
+    $("fEventKarma").value = 0;
+    rawProfile = {};
+    SKILLS.forEach((k) => { $("free-" + k).value = 0; $("sk-" + k).value = 0; });
+    martialExtra = 0;
+    magicExtra = 0;
+    buildSlots();
+    [1, 2, 3, 4].forEach((i) => { $("mark" + i).value = ""; });
+    [1, 2].forEach((i) => { $("spec" + i).value = ""; });
+    $("bmNingbao").checked = true;
+    $("bmChaogan").checked = false;
+    syncBaseMagic();
+    $("ult1Custom").value = "";
+    $("ult2Custom").value = "";
+    disTags = new Set();
+    $("fTags").value = "";
+    renderTagChips();
+    ["tag1", "tag2", "tag3"].forEach((id) => { $(id).value = ""; showTagEffect(id); });
+    $("fKarma").value = "";
+    renderRoster("");
+    refreshDerived();
+    msg("");
+    $("fName").focus();
+  }
+
+  function payload() {
+    const attrs = attrsNow();
+    const skills = skillsNow();
+    const feats = [];
+    [["feat1Name", "feat1Desc"], ["feat2Name", "feat2Desc"]].forEach(([n, d]) => {
+      const name = text(n);
+      if (name) feats.push({ name: name, desc: text(d) });
+    });
+    const ultimates = [];
+    [["一挡", "ult1Name", "ult1Type", "ult1Effect", "ult1Desc"],
+     ["二挡", "ult2Name", "ult2Type", "ult2Effect", "ult2Desc"]].forEach(([tier, n, t, e, d]) => {
+      const name = text(n);
+      const custom = text(tier === "一挡" ? "ult1Custom" : "ult2Custom");
+      if (name || text(e) || text(d) || custom) {
+        ultimates.push({ tier: tier, name: name, custom: custom, type: text(t), effect: text(e), desc: text(d) });
+      }
+    });
+    const experienceTags = [text("tag1"), text("tag2"), text("tag3")].filter(Boolean);
+
+    return {
+      name: text("fName"),
+      note: text("fNote"),
+      attributes: attrs,
+      skills: skills,
+      martials: [...new Set(["常规武技", ...slotValues("武技")])],
+      magics: [...new Set([...baseMagicList(), ...slotValues("术法")])],
+      tags: splitList($("fTags").value),
+      profile: {
+        code: text("fCode"),
+        gender: text("fGender"),
+        age: text("fAge"),
+        karma: $("fKarma").value || "",
+        bond: text("fBond"),
+        background: text("fBackground"),
+        spirit_level: attrs["体魄"] + attrs["智慧"] + attrs["心魂"],
+        time_effect: num("fStyleStart", 10),
+    style_start: num("fStyleStart", 10),
+    style_max: num("fStyleMax", 100),
+        item_points: num("fItemPoints", 3),
+        experience: rawProfile.experience === undefined ? 0 : rawProfile.experience,
+        event_karma: num("fEventKarma", 0),
+        spirit_ability: {
+          name: text("abName"),
+          desc: text("abDesc"),
+          specialties: [$("spec1").value, $("spec2").value].filter(Boolean)
+        },
+        weapon: {
+          name: text("wpName"),
+          marks: [...new Set([$("mark1").value, $("mark2").value, $("mark3").value, $("mark4").value].filter(Boolean))],
+          appearance: text("wpLook")
+        },
+        disadvantage_tags: [...disTags],
+        martial_extra: martialExtra,
+        magic_extra: magicExtra,
+        feats: feats,
+        ultimates: ultimates,
+        style_actions: motionPicks(),
+      motion_slots: {
+        "50": "超灵觉醒",
+        "5": $("mot5").value, "10": $("mot10").value, "15": $("mot15").value,
+        "20": $("mot20").value, "25": $("mot25").value,
+      },
+        experience_tags: experienceTags,
+        remark: text("fRemark")
+      }
+    };
+  }
+
+  async function save(ev) {
+    ev.preventDefault();
+    const data = payload();
+    if (!data.name) { msg("姓名不能为空", false); $("fName").focus(); return; }
+    const res = await requestDice("/api/cards/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ card: data, overwrite: true }),
+    }).then((r) => r.json());
+    if (!res.ok) { msg(res.error || "保存失败", false); return; }
+    current = data.name;
+    $("edTitle").textContent = "编辑 · " + data.name;
+    await loadCards(current);
+    msg("已保存「" + data.name + "」", true);
+  }
+
+  async function remove() {
+    if (!current) { msg("先选中一份已保存的档案", false); return; }
+    if (!confirm("删除「" + current + "」？")) return;
+    const res = await requestDice("/api/cards/delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: current }),
+    }).then((r) => r.json());
+    if (!res.ok) { msg(res.error || "删除失败", false); return; }
+    const gone = current;
+    newCard();
+    await loadCards("");
+    msg("已删除「" + gone + "」", true);
+  }
+
+  $("fileXlsx").addEventListener("change", async (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if (!file) return;
+    const buf = new Uint8Array(await file.arrayBuffer());
+    let bin = "";
+    const CHUNK = 0x8000;
+    for (let i = 0; i < buf.length; i += CHUNK) {
+      bin += String.fromCharCode.apply(null, buf.subarray(i, i + CHUNK));
+    }
+    msg("正在导入 " + file.name + " …");
+    const res = await requestDice("/api/cards/import_xlsx", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data_base64: btoa(bin), overwrite: true }),
+    }).then((r) => r.json());
+    if (!res.ok) { msg(res.error || "导入失败", false); return; }
+    await loadCards(res.card.name);
+    msg("已从 Excel 导入「" + res.card.name + "」", true);
+  });
+
+  ["fBody", "fMind", "fHeart"].forEach((id) => $(id).addEventListener("input", () => {
+    const before = [martialExtra, magicExtra];
+    refreshDerived();
+    if (before[0] !== martialExtra || before[1] !== magicExtra) return;
+    // 属性变化会改变槽位数，保留已选
+    const keepM = slotValues("武技");
+    const keepG = slotValues("术法");
+    buildSlots();
+    const boxM = $("martialSlots");
+    const boxG = $("magicSlots");
+    [...boxM.querySelectorAll("select")].forEach((sel, i) => { sel.value = keepM[i] || sel.value || ""; });
+    [...boxG.querySelectorAll("select")].forEach((sel, i) => { sel.value = keepG[i] || sel.value || ""; });
+  }));
+  SKILLS.forEach((k) => $("free-" + k).addEventListener("input", refreshDerived));
+  $("fTags").addEventListener("input", renderTagChips);
+  $("btnExtract").addEventListener("click", extractTags);
+  document.querySelectorAll(".picker-search").forEach((el) => {
+    el.addEventListener("input", () => {
+      const q = el.value.trim();
+      const box = el.closest(".picker").querySelector(".picker-list");
+      box.querySelectorAll(".pick").forEach((row) => {
+        row.style.display = !q || row.textContent.indexOf(q) >= 0 ? "" : "none";
+      });
+    });
+  });
+  $("btnAddMartial").addEventListener("click", () => { martialExtra += 1; buildSlots(); });
+  $("btnAddMagic").addEventListener("click", () => { magicExtra += 1; buildSlots(); });
+  ["bmNingbao", "bmChaogan"].forEach((id) => $(id).addEventListener("change", () => {
+    const me = $(id);
+    if (!me.checked) { me.checked = true; return; }
+    const other = id === "bmNingbao" ? $("bmChaogan") : $("bmNingbao");
+    if (!other.disabled) other.checked = false;
+    syncBaseMagic();
+    msg("基础术法：" + baseMagicList().join("、"), true);
+  }));
+  $("btnKarmaRoll").addEventListener("click", rollKarma);
+  $("fKarma").addEventListener("change", () => { if ($("fKarma").value) applyKarma($("fKarma").value); });
+  $("form").addEventListener("submit", save);
+  $("btnNew").addEventListener("click", newCard);
+  $("btnDel").addEventListener("click", remove);
+
+  Promise.all([
+    requestDice("/api/presets").then((r) => r.json()),
+    requestDice("/api/extras").then((r) => r.json()),
+    requestDice("/api/rules").then((r) => r.json()),
+    requestDice("/api/effects").then((r) => r.json()),
+    requestDice("/api/feats").then((r) => r.json()),
+    requestDice("/api/ultimates").then((r) => r.json()),
+  ]).then(([p, e, ru, ef, fe, ul]) => {
+    presets = p.entries || [];
+    extras = e;
+    ruleData = ru;
+    effects = ef.entries || [];
+    window.__feats = fe;
+    window.__ults = ul;
+    buildPickers();
+    fillBondSelects();
+    return loadCards("").then(() => {
+      if (!cards.length) newCard();
+      else loadCard(cards[0].name);
+    });
+  }).catch((err) => {
+    const detail = err && err.message ? err.message : String(err);
+    msg("加载失败：" + detail + "（请检查网页资源是否加载完整）", false);
+  });
+
+  refreshDerived();
+})();
+</script>
+</body>
+</html>

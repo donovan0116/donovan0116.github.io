@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>工坊 · 狩魂者骰娘</title>
+<style>
+  .rooms{display:flex;gap:6px;flex-wrap:wrap}
+  .rooms a{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:4px 9px}
+  .rooms a:hover{color:var(--gold);border-color:rgba(207,166,77,.5)}
+
+  :root{
+    --bg:#07080a; --panel:#111317; --panel-2:#15181d; --line:#23272f; --line-2:#2e343e;
+    --text:#e8e4da; --dim:#a49f94; --faint:#7c776c;
+    --gold:#cfa64f; --gold-dim:#8a7440; --gold-glow:rgba(207,166,79,.16);
+    --ok:#4f9d69; --bad:#b8524a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#101216 0%,var(--bg) 55%,#050506 100%);color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-size:14px;line-height:1.6;min-height:100%}
+  a{color:inherit}
+  .wrap{max-width:1280px;margin:0 auto;padding:28px 20px 56px}
+  .top{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+  .seal{width:46px;height:46px;border-radius:12px;border:1px solid var(--gold-dim);display:grid;place-items:center;
+    color:var(--gold);font-family:"Noto Serif SC",serif;font-size:22px;background:linear-gradient(160deg,#1a1a1c,#0d0e10);flex:none}
+  .brand h1{margin:0;font-size:20px;letter-spacing:.08em;font-weight:600;font-family:"Noto Serif SC",serif}
+  .brand h1 em{font-style:normal;color:var(--gold);font-size:13px;letter-spacing:.28em;margin-left:8px;vertical-align:2px}
+  .brand p{margin:2px 0 0;color:var(--faint);font-size:12px;letter-spacing:.04em}
+  .back{margin-left:auto;color:var(--dim);text-decoration:none;border:1px solid var(--line-2);padding:6px 12px;border-radius:8px;font-size:12px;white-space:nowrap}
+  .back:hover{border-color:var(--gold-dim);color:var(--gold)}
+  main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start}
+  section{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:18px 20px 20px}
+  h2{margin:0 0 12px;font-size:13px;letter-spacing:.14em;color:var(--gold);font-weight:600;display:flex;align-items:center;gap:8px}
+  h2::before{content:"";width:3px;height:13px;background:var(--gold);border-radius:2px;box-shadow:0 0 10px var(--gold-glow)}
+  h2 .hint{margin-left:auto;color:var(--faint);font-size:11px;letter-spacing:.02em;font-weight:400}
+  section.wide{grid-column:1/-1}
+  .side .row,.side .row.three{grid-template-columns:minmax(0,1fr)}
+  .side .row.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .side{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .roster{display:flex;flex-direction:column;gap:8px}
+  .mc{border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;cursor:pointer;background:#101216}
+  .mc:hover{border-color:var(--gold-dim)}
+  .mc.on{border-color:var(--gold);background:linear-gradient(180deg,rgba(207,166,79,.12),rgba(207,166,79,.03))}
+  .mc b{display:block;font-size:13.5px}
+  .mc small{color:var(--faint);font-size:11.5px}
+  .btn{border:1px solid var(--line-2);background:#171a1f;color:var(--text);border-radius:8px;padding:7px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+  .btn:hover{border-color:var(--gold-dim)}
+  .btn.gold{background:linear-gradient(180deg,#d8b264,#b98f3c);border-color:#8a6f2d;color:#1c1607;font-weight:600}
+  .btn.danger{color:#e3a49e;border-color:#5a302c}
+  .btn.tiny{padding:4px 9px;font-size:11.5px}
+  .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim);min-width:0}
+  .f input,.f select,.f textarea{background:#0b0d10;border:1px solid var(--line-2);color:var(--text);border-radius:8px;
+    padding:8px 10px;font:inherit;font-size:13px;width:100%;min-width:0}
+  .f textarea{resize:vertical;line-height:1.55}
+  .f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--gold-dim);box-shadow:0 0 0 2px var(--gold-glow)}
+  .grp{margin-top:16px}
+  .grp:first-of-type{margin-top:0}
+  .sub{font-size:11.5px;color:var(--faint);letter-spacing:.04em;margin-bottom:8px}
+  .act,.abi{border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#0e1013}
+  .act .head,.abi .head{display:grid;grid-template-columns:110px minmax(0,1fr) 90px 90px 30px;gap:8px;margin-bottom:8px}
+  .abi .head{grid-template-columns:110px minmax(0,1fr) 30px}
+  .strength{color:var(--faint);font-size:11.5px;margin-top:4px}
+  .act textarea,.abi textarea{width:100%;min-height:52px}
+  .abi textarea{margin-top:8px}
+  .band{display:inline-block;border:1px solid var(--gold-dim);color:var(--gold);border-radius:999px;padding:1px 9px;font-size:11.5px;margin-left:6px}
+  .msg{color:var(--gold);font-size:12.5px;min-height:18px;margin-top:10px}
+  .msg.bad{color:#e08a80}
+  .foot{color:var(--faint);font-size:11.5px;margin-top:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (max-width:960px){
+    main{grid-template-columns:minmax(0,1fr)}
+    .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .row.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:560px){
+    .wrap{padding:20px 14px 40px}
+    .row,.row.two,.row.three{grid-template-columns:minmax(0,1fr)}
+    .act .head,.abi .head{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .act .head .a-name{grid-column:1/-1}
+  .abi .head .b-name{grid-column:1/-1}
+  }
+</style>
+<script src="browser-api.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="seal">怪</div>
+    <div class="brand">
+      <h1>工坊 <em>WORKSHOP</em></h1>
+      <p>按《狩魂者》创造生物规则建卡 · 战斗辅助直接调用</p>
+    </div>
+    <nav class="rooms"><a href="index.html">书房</a><a href="dice.html">骰娘</a><a href="lookup.html">资料馆</a><a href="cards.html">狩魂档案</a><a href="combat.html">战斗辅助</a><a href="monsters.html">工坊</a></nav><a class="back" href="index.html">← 书房</a>
+  </div>
+
+  <main>
+    <div class="side">
+    <section>
+      <h2>已有敌人 <span class="hint" id="cnt">0 张</span></h2>
+      <div class="roster" id="roster"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn" id="btnNew" type="button">＋ 新建</button>
+        <button class="btn" id="btnImport" type="button">导入 JSON</button>
+        <input type="file" id="fileImport" accept=".json,application/json" hidden />
+      </div>
+      <div class="grp">
+        <div class="sub">从书里的模板开始（p.206–231）</div>
+        <div class="f" style="gap:8px">
+          <select id="tplPick"></select>
+          <button class="btn" id="btnTpl" type="button">载入这份模板</button>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="wide">
+      <h2>限定效果库 <span class="hint" id="effCnt">0 条</span></h2>
+      <div class="roster" id="effList"></div>
+      <div class="grp">
+        <div class="sub">写一条：格式同书里【效果名】：【瞬间/非瞬间效果】【正面/负面】正文</div>
+        <div class="row">
+          <label class="f">效果名 <input id="effName" placeholder="例如：撕裂" /></label>
+          <label class="f">瞬间性 <select id="effKind"><option>非瞬间</option><option>瞬间</option></select></label>
+        </div>
+        <div class="row two" style="margin-top:8px">
+          <label class="f">正负 <select id="effPol"><option value="">不标</option><option>正面</option><option>负面</option></select></label>
+          <label class="f">层数 <select id="effLayers"><option value="单层">单层</option><option value="多层">多层（记为【名X】）</option></select></label>
+        </div>
+        <label class="f" style="margin-top:8px">正文 <textarea id="effText" rows="2" placeholder="受到该效果时……"></textarea></label>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn gold" id="effSave" type="button">保存效果</button>
+          <button class="btn" id="effReset" type="button">清空输入</button>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <section>
+      <h2>资讯卡 <span class="hint" id="title">新建敌人</span></h2>
+
+      <div class="grp">
+        <div class="sub">基本信息</div>
+        <div class="row">
+          <label class="f">名称 <input id="fName" placeholder="例如：灶头怨婴" /></label>
+          <label class="f">级别 <select id="fGrade"></select></label>
+          <label class="f">生物类型 <select id="fType"></select></label>
+          <label class="f">危险等级 <input id="fDanger" type="number" min="1" max="99" value="1" />
+            <span class="strength" id="bandHint">纸级</span></label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="f">生命值 HP <input id="fHp" type="number" min="1" value="10" /></label>
+          <label class="f">灵力值 SP <input id="fSp" type="number" min="0" value="0" /></label>
+          <label class="f">基础防御 <input id="fDef" type="number" min="0" value="10" /></label>
+          <label class="f">多重行动 <select id="fMulti"><option value="">否（一回合一次）</option><option value="1">是（可执行多次）</option></select></label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="f">引言 / 出处 <input id="fQuote" placeholder="例如：《子不语 · 灶鬼篇》" /></label>
+          <label class="f" style="grid-column:span 3">背景 / 备注 <input id="fNotes" placeholder="出没地点、行为习惯、掉落……" /></label>
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="sub">属性与强度（强度 = 属性 ÷ 2，向下取整）</div>
+        <div class="row three">
+          <label class="f">体魄 <input id="fBody" type="number" min="1" max="30" value="1" /></label>
+          <label class="f">智慧 <input id="fMind" type="number" min="1" max="30" value="1" /></label>
+          <label class="f">心魂 <input id="fHeart" type="number" min="1" max="30" value="1" /></label>
+        </div>
+        <div class="strength" id="strengthHint">体魄 1 → 强度 0 · 智慧 1 → 强度 0 · 心魂 1 → 强度 0</div>
+      </div>
+
+      <div class="grp">
+        <div class="sub">伤害抗性 / 易伤 / 免疫（逗号分隔）</div>
+        <div class="row three">
+          <label class="f">伤害抗性 <input id="fResist" placeholder="物理抗性 2, 灵识抗性 2" /></label>
+          <label class="f">伤害易伤 <input id="fVul" placeholder="火焰易伤 1" /></label>
+          <label class="f">伤害免疫 <input id="fImmune" placeholder="火焰免疫, 雷电免疫" /></label>
+        </div>
+        <div class="row two" style="margin-top:10px">
+          <label class="f">技能加值 <input id="fSkill" placeholder="运动 1, 潜行 2（每 1 点 = 1 枚加骰）" /></label>
+          <label class="f">来源 <input id="fSource" placeholder="模板 / 手填 / 导入" /></label>
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="sub">行动（武技 / 术法 / 灵能力）</div>
+        <div id="actions"></div>
+        <button class="btn tiny" id="btnAddAct" type="button">＋ 加一条行动</button>
+      </div>
+
+      <div class="grp">
+        <div class="sub">能力 / 弱点 / 专属能力（领域 · 权能 · 超位）</div>
+        <div id="abilities"></div>
+        <button class="btn tiny" id="btnAddAbi" type="button">＋ 加一条能力</button>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+        <button class="btn gold" id="btnSave" type="button" style="min-width:160px">保存</button>
+        <button class="btn danger" id="btnDelete" type="button">删除这张</button>
+        <span class="msg" id="msg"></span>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="foot">
+    <span>规则依据：《狩魂者》核心书「创造生物」（p.174–231）：级别决定额外回合，危险等级 = 小队平均灵识。</span>
+    <span id="saved">自动保存到此浏览器</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  const GRADES = ["普通级", "头目级", "首领级"];
+  const TYPES = ["人类", "鬼魂【魂体】", "鬼魂【魂魄】", "猛兽", "异兽", "异人", "恶魔", "天使"];
+  const ACT_KINDS = ["武技", "术法", "灵能力"];
+  const ABI_KINDS = ["被动", "触发", "弱点", "领域", "权能", "超位"];
+  const BANDS = [[4, "纸级"], [9, "并级"], [14, "强级"], [19, "凶级"], [24, "狂级"], [29, "神级"], [999, "论外"]];
+
+  let monsters = [];
+  let templates = [];
+  let current = "";
+
+  const bandOf = (n) => { for (const [lim, name] of BANDS) if (n <= lim) return name; return "论外"; };
+
+  function fillSelects() {
+    $("fGrade").innerHTML = GRADES.map((g) => '<option>' + esc(g) + "</option>").join("");
+    $("fType").innerHTML = TYPES.map((t) => '<option>' + esc(t) + "</option>").join("");
+  }
+
+  function syncHints() {
+    const b = Number($("fBody").value || 1), m = Number($("fMind").value || 1), h = Number($("fHeart").value || 1);
+    $("strengthHint").textContent = "体魄 " + b + " → 强度 " + Math.floor(b / 2) + " · 智慧 " + m + " → 强度 " + Math.floor(m / 2)
+      + " · 心魂 " + h + " → 强度 " + Math.floor(h / 2);
+    const d = Number($("fDanger").value || 1);
+    $("bandHint").textContent = bandOf(d) + (d >= 10 ? "（小队平均灵识 " + d + "）" : "");
+  }
+
+  function actRow(a) {
+    const el = document.createElement("div");
+    el.className = "act";
+    el.innerHTML = '<div class="head">'
+      + '<select class="a-kind">' + ACT_KINDS.map((k) => '<option' + (a.kind === k ? " selected" : "") + ">" + esc(k) + "</option>").join("") + "</select>"
+      + '<input class="a-name" placeholder="行动名，如：噪音袭扰" value="' + esc(a.name || "") + '">'
+      + '<input class="a-cost" placeholder="无消耗 / 2SP" value="' + esc(a.cost || "无消耗") + '">'
+      + '<input class="a-add" type="number" min="0" placeholder="加骰" value="' + (a.add == null ? 1 : a.add) + '">'
+      + '<button class="btn tiny" type="button" title="删除">×</button></div>'
+      + '<div class="row two"><label class="f">目标 <input class="a-target" placeholder="单一 / 1~3 个 / 场景内其他生物" value="' + esc(a.target || "单一") + '"></label>'
+      + '<label class="f">插入限定效果 <select class="a-ins"></select></label></div>'
+      + '<label class="f" style="margin-top:8px">效果 <textarea class="a-effect" rows="2" placeholder="攻击检定时……对目标造成【…】">' + esc(a.effect || "") + "</textarea></label>";
+    el.querySelector(".head button").onclick = () => el.remove();
+    fillInsSelect(el.querySelector(".a-ins"), el.querySelector(".a-effect"));
+    $("actions").appendChild(el);
+  }
+
+  function abiRow(a) {
+    const el = document.createElement("div");
+    el.className = "abi";
+    el.innerHTML = '<div class="head">'
+      + '<select class="b-kind">' + ABI_KINDS.map((k) => '<option' + (a.kind === k ? " selected" : "") + ">" + esc(k) + "</option>").join("") + "</select>"
+      + '<input class="b-name" placeholder="能力名，如：急需冷却" value="' + esc(a.name || "") + '">'
+      + '<button class="btn tiny" type="button" title="删除">×</button></div>'
+      + '<label class="f" style="margin:6px 0 4px">插入限定效果 <select class="b-ins"></select></label>'
+      + '<textarea class="b-text" rows="2" placeholder="触发条件与效果">' + esc(a.text || "") + "</textarea>";
+    el.querySelector(".head button").onclick = () => el.remove();
+    fillInsSelect(el.querySelector(".b-ins"), el.querySelector(".b-text"));
+    $("abilities").appendChild(el);
+  }
+
+  function splitList(text) {
+    return String(text || "").split(/[,，、]/).map((x) => x.trim()).filter(Boolean);
+  }
+
+  function readForm() {
+    const skill = {};
+    splitList($("fSkill").value).forEach((chunk) => {
+      const m = chunk.match(/^(.*?)\s*([0-9]+)$/);
+      if (m) skill[m[1].trim()] = Number(m[2]);
+    });
+    return {
+      name: $("fName").value.trim(),
+      quote: $("fQuote").value.trim(),
+      grade: $("fGrade").value,
+      type: $("fType").value,
+      hp: Number($("fHp").value || 1),
+      sp: Number($("fSp").value || 0),
+      defense: Number($("fDef").value || 10),
+      danger: Number($("fDanger").value || 1),
+      attrs: { body: Number($("fBody").value || 1), mind: Number($("fMind").value || 1), heart: Number($("fHeart").value || 1) },
+      resist: splitList($("fResist").value),
+      vulnerable: splitList($("fVul").value),
+      immune: splitList($("fImmune").value),
+      skill_bonus: skill,
+      multi: $("fMulti").value === "1",
+      actions: [...$("actions").querySelectorAll(".act")].map((el) => ({
+        kind: el.querySelector(".a-kind").value,
+        name: el.querySelector(".a-name").value.trim(),
+        cost: el.querySelector(".a-cost").value.trim() || "无消耗",
+        add: Number(el.querySelector(".a-add").value || 0),
+        target: el.querySelector(".a-target").value.trim() || "单一",
+        effect: el.querySelector(".a-effect").value.trim(),
+      })).filter((a) => a.name),
+      abilities: [...$("abilities").querySelectorAll(".abi")].map((el) => ({
+        kind: el.querySelector(".b-kind").value,
+        name: el.querySelector(".b-name").value.trim(),
+        text: el.querySelector(".b-text").value.trim(),
+      })).filter((a) => a.name),
+      notes: $("fNotes").value.trim(),
+      source: $("fSource").value.trim() || (current && monsters.find((m) => m.name === current) ? "手填" : "手填"),
+    };
+  }
+
+  function setForm(m) {
+    $("fName").value = m.name || "";
+    $("fQuote").value = m.quote || "";
+    $("fGrade").value = GRADES.includes(m.grade) ? m.grade : "普通级";
+    $("fType").value = TYPES.includes(m.type) ? m.type : "人类";
+    $("fHp").value = m.hp || 10;
+    $("fSp").value = m.sp || 0;
+    $("fDef").value = m.defense == null ? 10 : m.defense;
+    $("fDanger").value = m.danger || 1;
+    $("fBody").value = (m.attrs && m.attrs.body) || 1;
+    $("fMind").value = (m.attrs && m.attrs.mind) || 1;
+    $("fHeart").value = (m.attrs && m.attrs.heart) || 1;
+    $("fResist").value = (m.resist || []).join(", ");
+    $("fVul").value = (m.vulnerable || []).join(", ");
+    $("fImmune").value = (m.immune || []).join(", ");
+    $("fSkill").value = Object.entries(m.skill_bonus || {}).map(([k, v]) => k + " " + v).join(", ");
+    $("fMulti").value = m.multi ? "1" : "";
+    $("fNotes").value = m.notes || "";
+    $("fSource").value = m.source || "手填";
+    $("actions").innerHTML = "";
+    (m.actions || []).forEach(actRow);
+    if (!(m.actions || []).length) actRow({});
+    $("abilities").innerHTML = "";
+    (m.abilities || []).forEach(abiRow);
+    if (!(m.abilities || []).length) abiRow({});
+    syncHints();
+    $("title").textContent = m.name ? "编辑 · " + m.name : "新建敌人";
+  }
+
+  function renderRoster() {
+    $("cnt").textContent = monsters.length + " 张";
+    $("roster").innerHTML = monsters.map((m) => '<div class="mc' + (m.name === current ? " on" : "") + '" data-name="' + esc(m.name) + '">'
+      + "<b>" + esc(m.name) + "</b><small>" + esc(m.grade) + " · " + esc(m.type) + " · HP " + m.hp + " · " + esc(m.danger_band || "") + "</small></div>").join("")
+      || '<div class="sub">还没有敌人，点「＋ 新建」或载入模板。</div>';
+    $("roster").querySelectorAll(".mc").forEach((el) => {
+      el.onclick = () => {
+        const m = monsters.find((x) => x.name === el.dataset.name);
+        if (m) { current = m.name; setForm(m); renderRoster(); }
+      };
+    });
+  }
+
+  async function post(url, payload) {
+    const res = await requestDice(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const data = await res.json().catch(() => ({ ok: false, error: "返回不是 JSON" }));
+    if (!res.ok || data.ok === false) throw new Error(data.error || "请求失败");
+    return data;
+  }
+
+  function msg(text, bad) {
+    const el = $("msg");
+    el.textContent = text || "";
+    el.className = "msg" + (bad ? " bad" : "");
+  }
+
+  async function reload() {
+    const data = await requestDice("/api/monsters").then((r) => r.json());
+    monsters = data.entries || [];
+    renderRoster();
+  }
+
+  async function save() {
+    try {
+      const entry = readForm();
+      const data = await post("/api/monsters/save", { card: entry });
+      current = data.entry.name;
+      await reload();
+      setForm(data.entry);
+      renderRoster();
+      msg("已保存「" + data.entry.name + "」");
+    } catch (err) { msg(err.message, true); }
+  }
+
+  async function removeCard() {
+    if (!current) return;
+    if (!confirm("删除「" + current + "」？")) return;
+    try {
+      await post("/api/monsters/delete", { name: current });
+      current = "";
+      await reload();
+      setForm({});
+      renderRoster();
+      msg("已删除");
+    } catch (err) { msg(err.message, true); }
+  }
+
+  async function loadTemplate(name) {
+    if (!name) return;
+    try {
+      const data = await post("/api/monsters/from_template", { name });
+      current = data.entry.name;
+      await reload();
+      setForm(data.entry);
+      renderRoster();
+      msg("已载入模板「" + name + "」，可以继续改");
+    } catch (err) { msg(err.message, true); }
+  }
+
+  async function importJson(text) {
+    try {
+      const data = await post("/api/monsters/import", { text });
+      await reload();
+      msg("导入完成：新增 " + data.added + "，更新 " + data.updated);
+    } catch (err) { msg(err.message, true); }
+  }
+
+  /* ---------- 限定效果库 ---------- */
+  let bestiary = [];
+
+  function fillInsSelect(sel, target) {
+    sel.innerHTML = '<option value="">（插入效果…）</option>' + bestiary.map((e) =>
+      '<option value="' + esc(e.name) + '">' + esc(e.name) + "（" + esc(e.kind) + (e.polarity ? " · " + esc(e.polarity) : "") + "）</option>").join("");
+    sel.onchange = () => {
+      const e = bestiary.find((x) => x.name === sel.value);
+      if (!e) return;
+      const line = "【" + e.name + "】：【" + e.kind + "效果】" + (e.polarity ? "【" + e.polarity + "】" : "") + e.text;
+      target.value = target.value.trim() ? target.value.trim() + "\n" + line : line;
+      sel.value = "";
+    };
+  }
+
+  function renderEffects() {
+    $("effCnt").textContent = bestiary.length + " 条";
+    $("effList").innerHTML = bestiary.length ? bestiary.map((e) =>
+      '<div class="mc" data-eff="' + esc(e.name) + '"><b>' + esc(e.name) + (e.layers === "多层" ? "X" : "") + "</b><small>"
+      + esc(e.kind) + (e.polarity ? " · " + esc(e.polarity) : "") + " · " + esc(e.text.slice(0, 24)) + "…</small>"
+      + '<button class="btn tiny" data-effdel="' + esc(e.name) + '">×</button></div>').join("")
+      : '<div class="hint-line">还没有效果，先写一条。</div>';
+    $("effList").querySelectorAll("[data-eff]").forEach((el) => {
+      el.onclick = (ev) => {
+        if (ev.target.closest("[data-effdel]")) return;
+        const e = bestiary.find((x) => x.name === el.dataset.eff);
+        if (!e) return;
+        $("effName").value = e.name; $("effKind").value = e.kind; $("effPol").value = e.polarity || "";
+        $("effLayers").value = e.layers || "单层";
+        $("effText").value = e.text;
+      };
+    });
+    $("effList").querySelectorAll("[data-effdel]").forEach((b) => {
+      b.onclick = async (ev) => {
+        ev.stopPropagation();
+        try {
+          await requestDice("/api/bestiary_effects/delete", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: b.dataset.effdel }),
+          });
+          bestiary = (await requestDice("/api/bestiary_effects").then((r) => r.json())).entries || [];
+          renderEffects();
+        } catch (err) { msg(err.message, true); }
+      };
+    });
+  }
+
+  async function saveEff() {
+    const entry = {
+      name: $("effName").value.trim(),
+      kind: $("effKind").value,
+      polarity: $("effPol").value,
+      layers: $("effLayers").value || "单层",
+      text: $("effText").value.trim(),
+    };
+    try {
+      const r = await requestDice("/api/bestiary_effects/save", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entry }),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || "保存失败");
+      bestiary = data.entries || [];
+      renderEffects();
+      $("effReset").click();
+      msg("效果已保存");
+    } catch (err) { msg(err.message, true); }
+  }
+
+  function boot() {
+    fillSelects();
+    setForm({});
+    ["fBody", "fMind", "fHeart", "fDanger"].forEach((id) => $(id).addEventListener("input", syncHints));
+    $("btnNew").onclick = () => { current = ""; setForm({}); renderRoster(); msg(""); };
+    $("btnAddAct").onclick = () => actRow({});
+    $("btnAddAbi").onclick = () => abiRow({});
+    $("btnSave").onclick = save;
+    $("btnDelete").onclick = removeCard;
+    $("btnTpl").onclick = () => loadTemplate($("tplPick").value);
+    $("effSave").onclick = saveEff;
+    $("effReset").onclick = () => { $("effName").value = ""; $("effText").value = ""; $("effPol").value = ""; $("effKind").value = "非瞬间"; $("effLayers").value = "单层"; };
+    $("btnImport").onclick = () => $("fileImport").click();
+    $("fileImport").onchange = async () => {
+      const file = $("fileImport").files[0];
+      if (!file) return;
+      importJson(await file.text());
+      $("fileImport").value = "";
+    };
+    Promise.all([
+      requestDice("/api/monsters").then((r) => r.json()),
+      requestDice("/api/monster_templates").then((r) => r.json()),
+      requestDice("/api/bestiary_effects").then((r) => r.json()),
+    ])
+      .then(([m, t, be]) => {
+        bestiary = be.entries || [];
+        renderEffects();
+        monsters = m.entries || [];
+        templates = t.entries || [];
+        $("tplPick").innerHTML = '<option value="">选择模板…</option>' + templates.map((x) =>
+          '<option value="' + esc(x.name) + '">' + esc(x.name) + "（" + esc(x.grade) + " · " + esc(x.type) + "）</option>").join("");
+        renderRoster();
+        if (monsters.length) { current = monsters[0].name; setForm(monsters[0]); renderRoster(); }
+      })
+      .catch(() => msg("本机规则引擎加载失败，请刷新页面", true));
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

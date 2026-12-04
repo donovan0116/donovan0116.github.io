@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>资料馆 · 狩魂者骰娘</title>
+<style>
+  .rooms{display:flex;gap:6px;flex-wrap:wrap}
+  .rooms a{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:4px 9px}
+  .rooms a:hover{color:var(--gold);border-color:rgba(207,166,77,.5)}
+
+  :root{
+    --bg:#0b0c10; --panel:#13151b; --panel-2:#171a21;
+    --line:#262a34; --line-soft:#1e222b;
+    --ink:#e9e4d8; --dim:#8f8a7e; --faint:#5f5b53;
+    --gold:#cfa64d; --gold-soft:rgba(207,166,77,.14);
+    --red:#c0453a; --green:#5e9c6d; --purple:#8f82c6; --blue:#5c8fb8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(207,166,77,.07), transparent 60%),
+      radial-gradient(700px 400px at 100% 0%, rgba(143,130,198,.06), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    font-size:15px;line-height:1.55;min-height:100vh;
+  }
+  h1,h2,h3,h4{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;font-weight:600;margin:0}
+  button{font:inherit;color:inherit;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 22px 70px}
+
+  .top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:20px}
+  .brand{display:flex;align-items:center;gap:13px}
+  .mark{
+    width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
+    border:1px solid var(--gold);color:var(--gold);font-family:"Noto Serif SC","Songti SC",serif;
+    font-size:21px;background:linear-gradient(160deg,rgba(207,166,77,.16),transparent 65%);
+  }
+  .brand h1{font-size:21px;letter-spacing:.04em}
+  .brand h1 span{color:var(--gold);font-size:15px;letter-spacing:.18em;margin-left:6px}
+  .brand p{margin:2px 0 0;color:var(--faint);font-size:12px;letter-spacing:.04em}
+  .back{
+    border:1px solid var(--line);border-radius:9px;padding:7px 13px;font-size:12.5px;color:var(--dim);
+    background:rgba(19,21,27,.7);transition:.15s;
+  }
+  .back:hover{color:var(--gold);border-color:rgba(207,166,77,.45)}
+
+  .bar{
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;
+    position:sticky;top:0;z-index:5;padding:10px 0;
+    background:linear-gradient(180deg,var(--bg) 72%,transparent);
+  }
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{
+    border:1px solid var(--line);background:rgba(19,21,27,.75);border-radius:9px;padding:7px 14px;
+    font-size:13px;color:var(--dim);transition:.15s;
+  }
+  .tab b{font-weight:400;color:var(--faint);font-size:11.5px;margin-left:5px}
+  .tab:hover{color:var(--ink);border-color:#333947}
+  .tab.on{color:var(--gold);border-color:rgba(207,166,77,.5);background:var(--gold-soft)}
+  .tab.on b{color:rgba(207,166,77,.75)}
+
+  .search{flex:1 1 200px;min-width:160px;position:relative}
+  .search input{
+    width:100%;background:#0e1015;border:1px solid var(--line);border-radius:9px;color:var(--ink);
+    padding:8px 32px 8px 12px;font-size:13.5px;font-family:inherit;outline:none;
+  }
+  .search input:focus{border-color:rgba(207,166,77,.55);box-shadow:0 0 0 3px rgba(207,166,77,.08)}
+  .search input::placeholder{color:var(--faint)}
+  .search .key{
+    position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--faint);
+    font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 5px;pointer-events:none;
+  }
+
+  .view{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:rgba(19,21,27,.75)}
+  .view button{border:0;background:none;color:var(--dim);font-size:12.5px;padding:7px 13px;transition:.15s}
+  .view button + button{border-left:1px solid var(--line)}
+  .view button.on{color:var(--gold);background:var(--gold-soft)}
+
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .rulebox{border:1px solid var(--line);background:#0f1115;border-radius:10px;padding:14px 16px 12px;margin-bottom:16px}
+  .rulebox h4{margin:0 0 8px;font-size:11.5px;font-weight:600;letter-spacing:.12em;color:var(--gold)}
+  .rulebox ul{margin:0;padding-left:17px}
+  .rulebox li{font-size:12.5px;line-height:1.8;color:var(--dim)}
+  .rulebox li + li{margin-top:2px}
+  .badge.custom{background:rgba(120,190,255,.12);border-color:rgba(120,190,255,.4);color:#9fd3ff}
+  .tools[hidden]{display:none}
+  .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .tools .btn{padding:7px 12px;font-size:12.5px}
+  .tools-hint{font-size:11.5px;color:var(--dim)}
+  .frow{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;margin:0 0 10px}
+  .frow > label{font-size:12.5px;color:var(--dim)}
+  .frow input[type=text],.frow input[type=number],.frow select,.frow textarea{
+    width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px}
+  .frow textarea{min-height:88px;resize:vertical;line-height:1.6}
+  .frow input::placeholder,.frow textarea::placeholder{color:#5c5c66}
+  .frow .two{display:flex;gap:8px}
+  .frow .two > *{flex:1}
+  .fcheck{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
+  .fcheck label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .c-error{margin:0;padding:8px 10px;border-radius:8px;background:rgba(255,90,90,.12);
+    border:1px solid rgba(255,90,90,.35);color:#ffb3b3;font-size:12.5px}
+
+  @media (max-width:560px){ .rulebox{padding:12px 13px 10px} .rulebox li{font-size:12px} }
+  .chip{
+    border:1px solid var(--line-soft);background:rgba(19,21,27,.5);color:var(--dim);
+    border-radius:999px;padding:4px 11px;font-size:12px;
+  }
+  .chip.on{color:var(--gold);border-color:rgba(207,166,77,.45)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start}
+  .card{
+    border:1px solid var(--line);border-radius:12px;padding:13px 15px 12px;
+    background:linear-gradient(180deg,rgba(23,26,33,.92),rgba(16,18,23,.92));
+  }
+  .card-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .card-head h3{font-size:15px;letter-spacing:.02em}
+  .meta{color:var(--faint);font-size:11.5px;letter-spacing:.03em}
+  .badges{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0 0}
+  .badge{font-size:10.5px;letter-spacing:.06em;padding:1px 7px;border-radius:4px;border:1px solid}
+  .badge.attack{color:var(--red);border-color:rgba(192,69,58,.4);background:rgba(192,69,58,.1)}
+  .badge.base{border-color:rgba(207,166,79,.55);color:var(--gold);background:rgba(207,166,79,.10);font-weight:600}
+  .badge.effect{color:var(--green);border-color:rgba(94,156,109,.4);background:rgba(94,156,109,.1)}
+  .badge.secret{color:var(--purple);border-color:rgba(143,130,198,.4);background:rgba(143,130,198,.1)}
+  .badge.enhance{color:var(--blue);border-color:rgba(92,143,184,.4);background:rgba(92,143,184,.1)}
+  .badge.tone{color:var(--dim);border-color:var(--line);background:rgba(255,255,255,.02)}
+  .effect{margin:9px 0 0;font-size:12.5px;line-height:1.72;color:#cfc9bb}
+  .effect .define{color:var(--gold)}
+  .foot{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line-soft)}
+  .src{color:var(--faint);font-size:11px;margin-right:auto}
+  .copy,.roll-mini{
+    border:1px solid var(--line);background:transparent;border-radius:6px;padding:2px 9px;font-size:11.5px;color:var(--dim);
+  }
+  .copy:hover{color:var(--gold);border-color:rgba(207,166,77,.45)}
+  .roll-mini{border-color:rgba(207,166,77,.4);color:var(--gold);background:rgba(207,166,77,.08)}
+  .roll-mini:hover{background:rgba(207,166,77,.16)}
+
+  /* 流程视图 */
+  .stage-sec{margin-bottom:16px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(14,16,21,.35);padding:0 12px}
+  .stage-sec[open]{padding-bottom:14px}
+  .stage-head{
+    display:flex;align-items:center;gap:10px;margin:0 -12px;padding:11px 12px;cursor:pointer;
+    list-style:none;border-bottom:1px solid transparent;
+  }
+  .stage-sec[open] .stage-head{border-bottom-color:var(--line-soft);margin-bottom:12px}
+  .stage-head::-webkit-details-marker{display:none}
+  .stage-head::after{
+    content:"›";margin-left:auto;color:var(--faint);font-size:16px;transition:.15s;transform:rotate(90deg);
+  }
+  .stage-sec:not([open]) .stage-head::after{transform:rotate(0)}
+  .stage-no{
+    width:22px;height:22px;border-radius:50%;border:1px solid rgba(207,166,77,.45);color:var(--gold);
+    font-size:11.5px;display:inline-grid;place-items:center;flex:0 0 auto;
+  }
+  .stage-head h3{font-size:14.5px;letter-spacing:.04em}
+  .stage-head em{font-style:normal;color:var(--faint);font-size:11.5px}
+  .stage-tip{
+    border-left:2px solid rgba(207,166,77,.35);background:rgba(207,166,77,.05);color:var(--dim);
+    font-size:12px;border-radius:0 6px 6px 0;padding:6px 10px;margin:0 0 10px;
+  }
+
+  .empty{color:var(--faint);font-size:13px;padding:40px 0;text-align:center}
+  .hint{color:var(--faint);font-size:11.5px;margin-top:26px}
+
+  /* 掷骰面板 */
+  #customDlg{width:min(520px,94vw)}
+  dialog{
+    border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#171a21,#101319);
+    color:var(--ink);padding:0;width:min(460px,92vw);max-height:90vh;box-shadow:0 30px 80px rgba(0,0,0,.6);
+  }
+  dialog::backdrop{background:rgba(0,0,0,.62)}
+  .dlg-head{display:flex;align-items:baseline;gap:10px;padding:15px 18px 12px;border-bottom:1px solid var(--line-soft)}
+  .dlg-head h3{font-size:15px}
+  .dlg-head .kind{color:var(--faint);font-size:11.5px;letter-spacing:.08em}
+  .dlg-body{padding:14px 18px 6px}
+  .dlg-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .dlg-row > label{color:var(--dim);font-size:12.5px;flex:0 0 auto}
+  .dlg-row input[type=number]{
+    width:86px;background:#0e1015;border:1px solid var(--line);border-radius:8px;color:var(--ink);
+    font:inherit;font-size:16px;text-align:center;padding:6px;outline:none;font-variant-numeric:tabular-nums;
+  }
+  .cond{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+  .cond label{
+    display:flex;align-items:center;gap:6px;border:1px solid var(--line-soft);border-radius:8px;
+    padding:5px 9px;font-size:12px;color:var(--dim);cursor:pointer;background:rgba(19,21,27,.5);
+  }
+  .cond input{accent-color:var(--gold);margin:0}
+  .cond label.on{color:var(--gold);border-color:rgba(207,166,77,.45);background:var(--gold-soft)}
+
+  .roll-out{margin-top:12px;border:1px solid var(--line-soft);border-radius:11px;background:rgba(12,14,19,.7);padding:12px 13px;min-height:62px}
+  .roll-out .hint-line{color:var(--faint);font-size:12px}
+  .ro-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .ro-badge{font-size:11.5px;letter-spacing:.1em;padding:2px 9px;border-radius:999px;border:1px solid}
+  .ro-badge.ok{color:var(--green);border-color:rgba(94,156,109,.45);background:rgba(94,156,109,.12)}
+  .ro-badge.fail{color:var(--red);border-color:rgba(192,69,58,.45);background:rgba(192,69,58,.12)}
+  .ro-badge.partial{color:var(--gold);border-color:rgba(207,166,77,.45);background:rgba(207,166,77,.12)}
+  .ro-sl{font-family:"Noto Serif SC","Songti SC",serif;font-size:26px;line-height:1;color:var(--gold)}
+  .ro-sl small{font-size:10.5px;color:var(--faint);letter-spacing:.1em;margin-left:4px;font-family:inherit}
+  .ro-formula{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-variant-numeric:tabular-nums;font-size:13px}
+  .ro-formula .die{border:1px solid var(--line);border-radius:7px;padding:1px 7px;background:#0e1015;font-size:14px}
+  .ro-formula .grp{color:var(--dim);border:1px solid var(--line);border-radius:7px;padding:1px 7px;background:#0e1015}
+  .ro-formula .op{color:var(--faint)}
+  .ro-formula .tot{color:var(--gold);font-size:17px}
+  .ro-applied{margin-top:10px;padding:8px 10px;border:1px solid rgba(207,166,79,.35);border-radius:8px;
+    background:rgba(207,166,79,.06)}
+  .ro-applied h4{margin:0 0 4px;font-size:11px;color:var(--gold);letter-spacing:.06em}
+  .ro-applied ul{margin:0;padding-left:16px;font-size:12px;line-height:1.7}
+  .ro-applied .pol{font-style:normal;color:var(--fail,#e0756a);font-size:11px}
+  .ro-notes{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+  .ro-notes li{font-size:11.5px;color:var(--dim);border-left:2px solid rgba(207,166,77,.3);padding:3px 8px;background:rgba(207,166,77,.04)}
+  .dlg-foot{display:flex;align-items:center;gap:8px;padding:12px 18px 15px;border-top:1px solid var(--line-soft);margin-top:12px}
+  .dlg-foot .spacer{margin-left:auto}
+  .btn{
+    border:1px solid var(--line);background:#0e1015;color:var(--dim);border-radius:8px;padding:7px 14px;font-size:13px;
+  }
+  .btn:hover{color:var(--ink);border-color:#333947}
+  .btn.primary{
+    border-color:rgba(207,166,77,.55);color:#f2dfae;
+    background:linear-gradient(180deg,rgba(207,166,77,.24),rgba(207,166,77,.1));
+  }
+  .btn.primary:hover{color:#fff2cf}
+
+  @media (max-width:560px){
+    .wrap{padding:18px 13px 50px}
+    .brand h1{font-size:18px}
+    .brand .sub{font-size:11px;letter-spacing:.04em}
+    .back{white-space:nowrap;flex:0 0 auto;padding:6px 10px;font-size:11.5px}
+    .grid{grid-template-columns:1fr}
+    .tabs{gap:6px}
+    .bar{flex-wrap:wrap}
+    .tabs{width:100%}
+    .search{flex:1 0 100%;min-width:0;order:3}
+    .view{gap:6px}
+  }
+</style>
+<script src="browser-api.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark">查</div>
+      <div>
+        <h1>DH 快捷工具 <span>资料馆</span></h1>
+        <p>武技 · 术法 · 通用效果 · 时髦动作 · 灵能印记 · 经历标签</p>
+      </div>
+    </div>
+    <nav class="rooms"><a href="index.html">书房</a><a href="dice.html">骰娘</a><a href="lookup.html">资料馆</a><a href="cards.html">狩魂档案</a><a href="combat.html">战斗辅助</a><a href="monsters.html">工坊</a></nav><a class="back" href="index.html">← 书房</a>
+  </header>
+
+  <div class="bar">
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-kind="武技">武技<b id="count-武技"></b></button>
+      <button class="tab" data-kind="术法">术法<b id="count-术法"></b></button>
+      <button class="tab" data-kind="效果">效果<b id="count-效果"></b></button>
+      <button class="tab" data-kind="通用效果">通用效果<b id="count-通用效果"></b></button>
+      <button class="tab" data-kind="时髦动作">时髦动作<b id="count-时髦动作"></b></button>
+      <button class="tab" data-kind="灵能印记">灵能印记<b id="count-灵能印记"></b></button>
+      <button class="tab" data-kind="经历标签">经历标签<b id="count-经历标签"></b></button>
+        <button class="tab" data-kind="专长">专长<b id="count-专长"></b></button>
+        <button class="tab" data-kind="绝技">绝技<b id="count-绝技"></b></button>
+    </div>
+    <div class="search">
+      <input id="q" type="search" placeholder="搜名字或效果原文…" autocomplete="off" spellcheck="false">
+      <span class="key">/</span>
+    </div>
+    <div class="view" id="view">
+      <button data-view="list" class="on">列表</button>
+      <button data-view="flow">流程</button>
+    </div>
+  </div>
+
+  <div class="tools" id="tools" hidden>
+    <button class="btn" id="btnNew" type="button">＋ 自定义</button>
+    <button class="btn" id="btnImport" type="button">导入 JSON</button>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
+    <span class="tools-hint" id="toolsHint"></span>
+  </div>
+
+  <div class="chips" id="chips"></div>
+  <div id="body"></div>
+  <p class="hint">数据来自知识库表格，随 `tools/gen_presets.py` 重新生成；条目里标注了原文出处行号。流程视图按「出手 → 反击 / 防御 / 猜中 → 术法 → 结算」排布，每条都能直接掷。</p>
+</div>
+
+<dialog id="rollDlg">
+  <div class="dlg-head">
+    <h3 id="dlgName">掷骰</h3>
+    <span class="kind" id="dlgKind"></span>
+  </div>
+  <div class="dlg-body">
+    <div class="dlg-row">
+      <label for="dlgChallenge">挑战值</label>
+      <input id="dlgChallenge" type="number" min="1" max="50" value="10">
+      <label class="manual"><input id="dlgManual" type="checkbox"> 用自己的出目</label>
+      <input id="dlgTotal" type="number" min="0" max="200" placeholder="填总值" disabled>
+      <span class="meta" id="dlgAdd"></span>
+    </div>
+    <div class="cond" id="dlgConds"></div>
+    <div class="roll-out" id="rollOut">
+      <p class="hint-line">选好条件，点「掷骰」。</p>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn" id="dlgClose" type="button">关闭</button>
+    <span class="spacer"></span>
+    <a class="btn" id="dlgLink" href="index.html" style="visibility:hidden">去掷骰台</a>
+    <button class="btn primary" id="dlgRoll" type="button">掷骰</button>
+  </div>
+</dialog>
+
+<dialog id="customDlg">
+  <div class="dlg-head">
+    <h3 id="cTitle">新建资料</h3>
+    <span class="kind" id="cKind"></span>
+  </div>
+  <div class="dlg-body" id="cBody"></div>
+  <p class="c-error" id="cError" hidden></p>
+  <div class="dlg-foot">
+    <button class="btn" id="cDelete" type="button" hidden>删除这条</button>
+    <span class="spacer"></span>
+    <button class="btn" id="cCancel" type="button">取消</button>
+    <button class="btn primary" id="cSave" type="button">保存</button>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const body = $("body"), qInput = $("q"), chipsEl = $("chips");
+  const dlg = $("rollDlg");
+  let TABLES = { 武技: [], 术法: [], "通用效果": [], "时髦动作": [], "灵能印记": [], "经历标签": [], 专长: [], 绝技: [] };
+  let RULE_INFO = {};
+  let current = "武技";
+  let view = "list";
+  let filter = "";
+  let activeItem = null;
+  const params = new URLSearchParams(location.search);
+
+  const esc = (s) => String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const clean = (s) => String(s == null ? "" : s).replace(/<br\s*\/?>/gi, " ").replace(/\s+/g, " ").trim();
+  const unbr = (s) => String(s == null ? "" : s).replace(/<br\s*\/?>/gi, "\n");
+
+  function effectHtml(text) {
+    let html = esc(unbr(text));
+    html = html.replace(/\n/g, "<br>");
+    if (current !== "通用效果") {
+      html = html.replace(/【([^】]{1,30})】：/g, '<span class="define">【$1】：</span>');
+    }
+    return html;
+  }
+
+  function hasEnhance(e) { return (e.tags || []).indexOf("灵能辅助") >= 0; }
+  function isMartial(e) { return e.kind === "武技"; }
+  function canRoll(e) { return e.kind === "武技" || (e.kind === "术法" && e.attack); }
+  function isBase(e) {
+    return (e.kind === "武技" || e.kind === "术法")
+      && (((e.category || "") === "基础") || e.name === "常规武技");
+  }
+
+  function badges(e) {
+    const out = [];
+    if (isBase(e)) out.push('<span class="badge base">基础</span>');
+    if (e.attack) out.push('<span class="badge attack">攻击</span>');
+    if (e.kind === "时髦动作") out.push('<span class="badge tone">' + e.cost + ' 时髦值</span>');
+    if (e.kind === "灵能印记") out.push('<span class="badge effect">灵能印记</span>');
+    if (e.kind === "经历标签") {
+      out.push('<span class="badge enhance">' + esc(e.group) + " D8=" + e.roll + "</span>");
+      if (String(e.effect || "").indexOf("无经历标签") >= 0) out.push('<span class="badge tone">无标签</span>');
+    };
+    if (e.from_kind) out.push('<span class="badge tone">' + esc(e.from_kind) + "</span>");
+    if (e.from_kind && e.polarity === "负面") out.push('<span class="badge attack">负面</span>');
+    else if (e.from_kind && e.polarity === "正面") out.push('<span class="badge enhance">正面</span>');
+    if (e.effect_only) out.push('<span class="badge effect">效果</span>');
+    if (e.secret) out.push('<span class="badge secret">秘传</span>');
+    if (e.custom) out.push('<span class="badge custom">自定义</span>');
+    if (hasEnhance(e)) out.push('<span class="badge enhance">灵能辅助</span>');
+    if (e.polarity && !e.from_kind) out.push('<span class="badge tone">' + esc(e.polarity) + "</span>");
+    if (e.duration) out.push('<span class="badge tone">' + esc(e.duration) + "</span>");
+    if (e.reaction_add) out.push('<span class="badge tone">反击 +' + e.reaction_add + "</span>");
+    if (e.guard_add) out.push('<span class="badge tone">防御 +' + e.guard_add + "</span>");
+    if (e.guess_add) out.push('<span class="badge tone">猜中 +' + e.guess_add + "</span>");
+    return out.length ? '<div class="badges">' + out.join("") + "</div>" : "";
+  }
+
+  function entryBits(e) {
+    if (current === "时髦动作") {
+      const bits = [clean(e.style)];
+      if (e.origin && e.origin !== "核心") bits.push("边缘人时髦动作");
+      return bits;
+    }
+    if (current === "灵能印记") return ["灵魂武器 · 凝练后激活"];
+    if (current === "经历标签") {
+      const noTag = String(e.effect || "").indexOf("无经历标签") >= 0;
+      return [clean(e.group) + " D8=" + e.roll, noTag ? "仅作初始羁绊" : "只用于狩魂学识检定"];
+    }
+    if (current === "通用效果") {
+      return e.effect ? [clean(e.effect).slice(0, 26) + "…"] : [];
+    }
+    if (current === "效果") {
+      const src = clean(e.from) && clean(e.from) !== clean(e.name) ? e.from_kind + "「" + clean(e.from) + "」" : "本效果定义";
+      return [src, e.polarity || "未标注正负"];
+    }
+    if (current === "专长") return ["建卡可自选", "最多 2 项"];
+    if (current === "绝技") return [clean(e.grade), clean(e.soul) + " · " + clean(e.duty), "解放标签 = X"];
+    const bits = [];
+    if (e.cost) bits.push(clean(e.cost));
+    if (e.target) bits.push("目标 " + clean(e.target));
+    if (e.type && current === "术法") bits.push(clean(e.type));
+    if (e.category && !isBase(e)) bits.push(clean(e.category));
+    return bits;
+  }
+
+  function meta(e) {
+    const bits = entryBits(e);
+    return bits.length ? '<span class="meta">' + esc(bits.join(" · ")) + "</span>" : "";
+  }
+
+  function card(e, withRoll) {
+    const roll = withRoll && canRoll(e)
+      ? '<button class="roll-mini" data-roll="' + esc(e.name) + '">掷骰</button>'
+      : "";
+    return '<article class="card">'
+      + '<div class="card-head"><h3>' + esc(e.name) + "</h3>" + meta(e) + "</div>"
+      + badges(e)
+      + '<p class="effect">' + effectHtml(e.effect || e.name) + "</p>"
+      + '<div class="foot"><span class="src">' + esc(e.source || "") + "</span>"
+      + roll
+      + (e.custom ? '<button class="roll-mini edit" data-edit="' + esc(e.name) + '">改</button>' : "")
+      + '<button class="copy" data-copy="' + esc((e.name || "") + "：" + unbr(e.effect || "").replace(/\n/g, " ")) + '">复制</button>'
+      + "</div></article>";
+  }
+
+  /* ---------- 列表视图 ---------- */
+  function matches(e) {
+    const q = (filter.indexOf("chip:") === 0 ? "" : filter).toLowerCase();
+    if (!q) return true;
+    const hay = [e.name, e.effect, e.desc, e.cost, e.target, e.type, e.category, e.grade, e.soul, e.duty].filter(Boolean).join(" ").toLowerCase();
+    return hay.indexOf(q) >= 0;
+  }
+
+  function chipMatches(e) {
+    if (!filter || filter.indexOf("chip:") !== 0) return true;
+    const f = filter.slice(5);
+    if (f.indexOf("cat:") === 0) return (e.category || "") === f.slice(4);
+    if (f === "base") return isBase(e);
+    if (f === "attack") return !!e.attack;
+    if (f === "effect") return !!e.effect_only;
+    if (f === "secret") return !!e.secret;
+    if (f === "enhance") return hasEnhance(e);
+    if (f === "src武技") return e.from_kind === "武技";
+    if (f === "src术法") return e.from_kind === "术法";
+    if (f === "pos正面") return e.polarity === "正面";
+    if (f === "pos负面") return e.polarity === "负面";
+    if (f === "positive") return e.polarity === "正面";
+    if (f === "negative") return e.polarity === "负面";
+    if (STYLE_CHIPS.indexOf(f) >= 0) return e.style === f;
+    if (TAG_GROUPS.indexOf(f) >= 0) return e.group === f;
+    if (f === "一挡" || f === "二挡") return e.grade === f;
+    if (f === "feat") return true;
+    return true;
+  }
+
+  function visible(e) { return chipMatches(e) && matches(e); }
+
+  const STYLE_CHIPS = ["通用", "策定山河", "无畏守护", "玩世不恭", "快意恩仇", "百折不挠",
+                       "为所欲为", "万物皆虚", "天地无羁"];
+  const TAG_GROUPS = ["家族", "关系", "宿命", "个性", "思潮", "纽带"];
+
+  function renderChips() {
+    let defs = [["", "全部"]];
+    if (current === "时髦动作") {
+      defs = defs.concat(STYLE_CHIPS.map((s) => ["chip:" + s, s]));
+    } else if (current === "经历标签") {
+      defs = defs.concat(TAG_GROUPS.map((g) => ["chip:" + g, g]));
+    } else if (current === "效果") {
+      defs = defs.concat([
+        ["chip:src武技", "来源·武技"], ["chip:src术法", "来源·术法"],
+        ["chip:pos正面", "正面"], ["chip:pos负面", "负面"],
+      ]);
+    } else if (current === "通用效果") {
+      defs = defs.concat([["chip:positive", "正面"], ["chip:negative", "负面"]]);
+    } else if (current === "武技") {
+      defs = defs.concat([["chip:base", "基础"], ["chip:enhance", "灵能辅助"], ["chip:secret", "秘传"]]);
+    } else if (current === "术法") {
+      defs = defs.concat([["chip:attack", "攻击术法"], ["chip:effect", "效果术法"], ["chip:secret", "秘传"]]);
+      defs = defs.concat(SPELL_CATEGORIES.map((c) => ["chip:cat:" + c, c]));
+    } else if (current === "绝技") {
+      defs = defs.concat([["chip:一挡", "一挡"], ["chip:二挡", "二挡"]]);
+    } else if (current === "专长") {
+      defs = defs.concat([["chip:feat", "自选专长"]]);
+    }
+    const active = filter.indexOf("chip:") === 0 ? filter : "";
+    chipsEl.innerHTML = defs.map(([value, label]) =>
+      '<button class="chip' + (value === active ? " on" : "") + '" data-f="' + value + '">' + label + "</button>"
+    ).join("");
+    chipsEl.style.display = view === "flow" ? "none" : "flex";
+  }
+
+  function ruleBox() {
+    const lines = RULE_INFO[current] || [];
+    if (!lines.length) return "";
+    return '<section class="rulebox"><h4>规则要点</h4><ul>'
+      + lines.map((t) => "<li>" + esc(String(t).replace(/\*\*/g, "")) + "</li>").join("")
+      + "</ul></section>";
+  }
+
+  function renderList() {
+    const rows = (TABLES[current] || []).filter(visible);
+    body.innerHTML = rows.length
+      ? ruleBox() + '<div class="grid">' + rows.map((e) => card(e, true)).join("") + "</div>"
+      : ruleBox() + '<p class="empty">没有匹配的条目。换个关键词，或点上面的「全部」。</p>';
+  }
+
+  /* ---------- 流程视图 ---------- */
+  const MOTION_ORDER = ["通用", "策定山河", "无畏守护", "玩世不恭", "快意恩仇", "百折不挠",
+                        "为所欲为", "万物皆虚", "天地无羁"];
+  const MOTION_NOTE = {
+    "通用": "通用时髦动作：任何时髦风格都能启动。",
+    "为所欲为": "《边缘人扮演指南》额外时髦动作——边缘人专属（特殊）。",
+    "万物皆虚": "《边缘人扮演指南》额外时髦动作——边缘人专属（特殊）。",
+    "天地无羁": "《边缘人扮演指南》额外时髦动作——边缘人专属（特殊）。",
+  };
+
+  function flowStages() {
+    if (current === "时髦动作") {
+      const all = TABLES["时髦动作"] || [];
+      return MOTION_ORDER.map((style) => ({
+        title: style + (style === "通用" ? "" : " · 时髦风格"),
+        note: MOTION_NOTE[style] || "五大时髦风格之一；同一档位只能启动一个动作（组合风格亦然）。",
+        rows: all.filter((e) => e.style === style).sort((a, b) => a.cost - b.cost),
+      })).filter((st) => st.rows.length);
+    }
+    if (current === "灵能印记") {
+      return [{ title: "灵能印记（26 项）",
+        note: "创建灵魂武器时选择 1 个；凝练武器后才能激活印记标签。",
+        rows: TABLES["灵能印记"] }];
+    }
+    if (current === "经历标签") {
+      const all = TABLES["经历标签"] || [];
+      return TAG_GROUPS.map((g) => ({
+        title: g + "（D8 · 1–8）",
+        note: "先掷 D8 定组，再掷 D8 定条目；羁绊给 1 个经历标签，只用于狩魂学识检定，最多 3 个。",
+        rows: all.filter((e) => e.group === g),
+      })).filter((st) => st.rows.length);
+    }
+    if (current === "效果") {
+      const all = TABLES["效果"] || [];
+      return ["武技", "术法"].map((src) => ({
+        title: "来源 · " + src,
+        note: "「瞬间」结算后立即失效；「非瞬间」会持续一段时间（术法可用【维持】续期）。",
+        rows: all.filter((e) => e.from_kind === src),
+      })).filter((st) => st.rows.length);
+    }
+    if (current === "通用效果") {
+      return [{ title: "结算 · 通用效果", note: "攻击 / 术法成功后可附加的通用效果，X=成功等级。",
+        rows: TABLES["通用效果"] }];
+    }
+    if (current === "专长") {
+      return [{ title: "建卡 · 自选专长", note: "灵识 10 与 16 各给 1 项自选专长；专长描述原样抄自 V1.4 空白卡「专长表」。",
+        rows: TABLES["专长"] }];
+    }
+    if (current === "绝技") {
+      const all = TABLES["绝技"] || [];
+      return [
+        { title: "一挡绝技 · 七魄", note: "灵识 14 习得一挡绝技，对应七魄之一；掷骰时按效果原文结算。",
+          rows: all.filter((e) => e.grade === "一挡") },
+        { title: "二挡绝技 · 三魂", note: "灵识 18 习得二挡绝技，对应三魂之一。",
+          rows: all.filter((e) => e.grade === "二挡") },
+      ].filter((st) => st.rows.length);
+    }
+    if (current === "武技") {
+      const all = TABLES["武技"] || [];
+      return [
+        { title: "出手 · 选武技", note: "先确认挑战值；武技自带的加骰会写在条目里，掷骰时自动计入。",
+          rows: all },
+        { title: "目标选择反击时", note: "反击会让攻击方的攻击检定承受 5 点减值——掷骰面板里勾「选择反击」会自动扣。",
+          rows: all.filter((e) => e.reaction_add) },
+        { title: "目标选择防御时", note: "只有写明「目标选择防御时」的武技吃这条。",
+          rows: all.filter((e) => e.guard_add) },
+        { title: "猜中目标选择时", note: "先由 DH 宣布猜测，命中才加。",
+          rows: all.filter((e) => e.guess_add) },
+      ].filter((s) => s.rows.length);
+    }
+    const all = TABLES["术法"] || [];
+    return [
+      { title: "术法攻击", note: "按术法自带的【属性】取强度加骰。",
+        rows: all.filter((e) => e.attack) },
+      { title: "效果术法 · 不需检定", note: "直接生效，只用来查效果。",
+        rows: all.filter((e) => e.effect_only) },
+    ].filter((s) => s.rows.length);
+  }
+
+  function renderFlow() {
+    const stages = flowStages();
+    const searching = !!(filter && filter.indexOf("chip:") !== 0);
+    let no = 0;
+    const html = stages.map((s) => {
+      const rows = s.rows.filter(visible);
+      if (!rows.length) return "";
+      no += 1;
+      const open = searching || rows.length <= 12;
+      return '<details class="stage-sec"' + (open ? " open" : "") + ">"
+        + '<summary class="stage-head"><span class="stage-no">' + no + "</span><h3>" + esc(s.title) + "</h3>"
+        + "<em>" + rows.length + " 条</em></summary>"
+        + (s.note ? '<p class="stage-tip">' + esc(s.note) + "</p>" : "")
+        + '<div class="grid">' + rows.map((e) => card(e, true)).join("") + "</div>"
+        + "</details>";
+    }).join("");
+    body.innerHTML = html || '<p class="empty">这些条件下没有可用条目。</p>';
+  }
+
+  function render() {
+    if (view === "flow") renderFlow();
+    else renderList();
+  }
+
+  /* ---------- 切表 / 切视图 ---------- */
+  function switchTab(kind) {
+    current = kind;
+    filter = "";
+    qInput.value = "";
+    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.dataset.kind === kind));
+    renderChips();
+    syncTools();
+    render();
+    history.replaceState(null, "", "?tab=" + encodeURIComponent(kind) + (view === "flow" ? "&view=flow" : ""));
+  }
+
+  function switchView(next) {
+    view = next;
+    document.querySelectorAll("#view button").forEach((b) => b.classList.toggle("on", b.dataset.view === next));
+    renderChips();
+    render();
+  }
+
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => switchTab(t.dataset.kind)));
+  document.querySelectorAll("#view button").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+
+  chipsEl.addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".chip");
+    if (!btn) return;
+    filter = btn.dataset.f || "";
+    renderChips();
+    render();
+  });
+
+  qInput.addEventListener("input", () => {
+    filter = qInput.value;
+    renderChips();
+    render();
+  });
+
+  /* ---------- 复制 / 掷骰 ---------- */
+  body.addEventListener("click", (ev) => {
+    const copyBtn = ev.target.closest(".copy");
+    if (copyBtn) {
+      navigator.clipboard.writeText(copyBtn.dataset.copy).then(() => {
+        copyBtn.textContent = "已复制";
+        setTimeout(() => { copyBtn.textContent = "复制"; }, 1200);
+      }).catch(() => { copyBtn.textContent = "复制失败"; });
+      return;
+    }
+    const editBtn = ev.target.closest("[data-edit]");
+    if (editBtn) { openCustom(findEntry(editBtn.dataset.edit)); return; }
+    const rollBtn = ev.target.closest(".roll-mini");
+    if (rollBtn) openRoll(rollBtn.dataset.roll);
+  });
+
+  function findEntry(name) {
+    return (TABLES[current] || []).find((e) => e.name === name) || null;
+  }
+
+  function openRoll(name) {
+    const e = findEntry(name);
+    if (!e) return;
+    activeItem = e;
+    $("dlgName").textContent = (e.kind || current) + "「" + e.name + "」";
+    $("dlgKind").textContent = entryBits(e).join(" · ");
+    const bonus = [];
+    if (e.add) bonus.push("自带 +" + e.add + " 加骰");
+    if (e.flat) bonus.push("修正 " + (e.flat > 0 ? "+" : "−") + Math.abs(e.flat));
+    $("dlgAdd").textContent = bonus.length ? bonus.join(" · ") : "";
+
+    const conds = [];
+    if (e.reaction_add) conds.push(["react", "选择反击（−5 减值）"]);
+    if (e.guard_add) conds.push(["guard", "目标防御"]);
+    if (e.guess_add) conds.push(["guess", "猜中目标"]);
+    $("dlgConds").innerHTML = conds.map(([k, label]) =>
+      '<label class="' + (k === "react" ? "" : "") + '"><input type="checkbox" value="' + k + '">' + label + "</label>"
+    ).join("");
+    const presetConds = (params.get("cond") || "").split(",").filter(Boolean);
+    $("dlgConds").querySelectorAll("input").forEach((cb) => {
+      cb.checked = presetConds.indexOf(cb.value) >= 0;
+      cb.closest("label").classList.toggle("on", cb.checked);
+      cb.addEventListener("change", () => cb.closest("label").classList.toggle("on", cb.checked));
+    });
+
+    $("rollOut").innerHTML = '<p class="hint-line">选好条件，点「掷骰」。</p>';
+    const link = $("dlgLink");
+    link.style.visibility = "hidden";
+    dlg.showModal();
+  }
+
+  function condFlags() {
+    const flags = { react: false, guard: false, guess: false };
+    $("dlgConds").querySelectorAll("input").forEach((cb) => { flags[cb.value] = cb.checked; });
+    return flags;
+  }
+
+  function chip(text, cls) {
+    return '<span class="' + cls + '">' + esc(text) + "</span>";
+  }
+
+  function appliedHtml(data) {
+    const rows = (data && data.applied) || [];
+    if (!rows.length || !(data.results && data.results[0] && data.results[0].success)) return "";
+    const items = rows.map((e) =>
+      '<li><b>【' + esc(e.name) + '】</b>' + (e.polarity ? ' <em class="pol">' + esc(e.polarity) + "</em>" : "")
+      + "：" + esc(clean(e.effect)) + "</li>").join("");
+    return '<div class="ro-applied"><h4>赋予 / 获得的效果</h4><ul>' + items + "</ul></div>";
+  }
+
+  function renderRoll(data) {
+    const r = data.results[0];
+    const cls = !r.success ? "fail" : (r.met_need === false ? "partial" : "ok");
+    const parts = [chip("d20 " + r.d20, "die")];
+    if (r.add_total) {
+      if (r.fixed_add_rule) parts.push(chip("加骰×2 +" + r.add_total, "grp"));
+      else parts.push(chip(r.add_dice.length + "d4 " + r.add_dice.join(","), "grp"));
+    }
+    if (r.style_dice && r.style_dice.length) parts.push(chip(r.style_dice.length + "d6 " + r.style_dice.join(","), "grp"));
+    if (r.flat) parts.push(chip((r.flat > 0 ? "+ " : "− ") + Math.abs(r.flat), "op"));
+    parts.push(chip("=", "op"));
+    parts.push(chip(String(r.total), "tot"));
+    parts.push(chip("vs 挑战 " + r.challenge, "op"));
+
+    const sl = r.success ? r.sl : "—";
+    const merged = [];
+    ((data.preset && data.preset.notes) || []).concat(r.notes || []).forEach((n) => {
+      if (n.indexOf("点数修正") === 0 && merged.some((m) => m.indexOf("点减值") >= 0)) return;
+      if (merged.indexOf(n) < 0) merged.push(n);
+    });
+    const notes = merged.map((n) => "<li>" + esc(n) + "</li>").join("");
+    $("rollOut").innerHTML =
+      '<div class="ro-top"><span class="ro-badge ' + cls + '">' + esc(r.verdict) + "</span>"
+      + '<span class="ro-sl">' + sl + "<small>SL</small></span></div>"
+      + '<div class="ro-formula">' + parts.join("") + "</div>"
+      + (notes ? '<ul class="ro-notes">' + notes + "</ul>" : "")
+      + appliedHtml(data);
+
+    const link = $("dlgLink");
+    const qs = new URLSearchParams({
+      challenge: String(r.challenge),
+      add: String(Math.max(0, r.add_total || 0)),
+      from: (activeItem.kind || current) + "「" + activeItem.name + "」",
+    });
+    link.href = "dice.html?" + qs.toString();
+    link.style.visibility = "visible";
+  }
+
+  $("dlgManual").addEventListener("change", () => {
+    $("dlgTotal").disabled = !$("dlgManual").checked;
+    if ($("dlgManual").checked) $("dlgTotal").focus();
+  });
+
+  function manualRoll() {
+    const challenge = Number($("dlgChallenge").value) || 10;
+    const total = Number($("dlgTotal").value);
+    if (!total) { $("rollOut").innerHTML = '<p class="hint-line">先填一个总值。</p>'; return; }
+    const success = total > challenge;
+    const sl = success ? Math.ceil((total - challenge) / 5) : "—";
+    const cls = success ? "ok" : "fail";
+    const eff = success && activeItem && activeItem.effect
+      ? '<div class="ro-applied"><h4>检定结果</h4><ul><li>' + esc(clean(activeItem.effect)) + "</li></ul></div>" : "";
+    $("rollOut").innerHTML = '<div class="ro-top"><span class="ro-badge ' + cls + '">' + (success ? "成功" : "失败") + "</span>"
+      + '<span class="ro-sl">' + sl + "<small>SL</small></span></div>"
+      + '<div class="ro-formula"><span class="tot">' + total + '</span><span class="op">vs 挑战 ' + challenge + "</span></div>"
+      + '<ul class="ro-notes"><li>手动出目，不掷骰（严格大于挑战值才算通过）</li></ul>' + eff;
+    $("dlgLink").style.visibility = "hidden";
+  }
+
+  $("dlgRoll").addEventListener("click", async () => {
+    if ($("dlgManual").checked) { manualRoll(); return; }
+    if (!activeItem) return;
+    const flags = condFlags();
+    const payload = {
+      mode: "check",
+      challenge: Number($("dlgChallenge").value) || 10,
+      preset: activeItem.name,
+      times: 1,
+    };
+    if (flags.react) payload.react = true;
+    if (flags.guard) payload.guard = true;
+    if (flags.guess) payload.guess = true;
+    try {
+      const res = await requestDice("/api/roll", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "掷骰失败");
+      renderRoll(data);
+    } catch (err) {
+      $("rollOut").innerHTML = '<p class="hint-line" style="color:var(--red)">' + esc(err.message) + "</p>";
+    }
+  });
+
+  $("dlgClose").addEventListener("click", () => dlg.close());
+
+  /* ---------- 快捷键 ---------- */
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "/" && document.activeElement !== qInput && !dlg.open) {
+      ev.preventDefault();
+      qInput.focus();
+    }
+    if (ev.key === "Escape" && document.activeElement === qInput) {
+      qInput.value = "";
+      filter = "";
+      renderChips();
+      render();
+      qInput.blur();
+    }
+  });
+
+  /* ---------- 自定义资料 ---------- */
+  const CUSTOM_KINDS = ["武技", "术法", "时髦动作", "效果"];
+  const SPELL_TYPES = ["攻击术法【体魄】", "攻击术法【智慧】", "攻击术法【心魂】", "效果术法"];
+  const SPELL_CATEGORIES = ["基础", "符箓", "祷诀", "凭术", "阵法"];
+  const MOTION_STYLES = ["通用", "策定山河", "无畏守护", "玩世不恭", "快意恩仇", "百折不挠",
+                         "为所欲为", "万物皆虚", "天地无羁", "自定义"];
+  const MOTION_COSTS = [5, 10, 15, 20, 25, 50];
+  const cdlg = $("customDlg");
+  let cEditName = null;
+
+  function syncTools() {
+    const on = CUSTOM_KINDS.indexOf(current) >= 0;
+    $("tools").hidden = !on;
+    if (!on) return;
+    const rows = TABLES[current] || [];
+    const mine = rows.filter((e) => e.custom).length;
+    $("toolsHint").textContent = "本栏 " + rows.length + " 条，其中自定义 " + mine + " 条；保存后立刻能掷骰。";
+  }
+
+  function fInput(id, label, value, opts) {
+    const o = opts || {};
+    const type = o.type || "text";
+    const attrs = ' type="' + type + '"' + (o.min != null ? ' min="' + o.min + '"' : "")
+      + (o.max != null ? ' max="' + o.max + '"' : "") + (o.step ? ' step="' + o.step + '"' : "");
+    return '<div class="frow"><label for="' + id + '">' + label + "</label>"
+      + '<input id="' + id + '"' + attrs + ' value="' + esc(value == null ? "" : value) + '"'
+      + (o.placeholder ? ' placeholder="' + esc(o.placeholder) + '"' : "") + "></div>";
+  }
+
+  function fSelect(id, label, options, value) {
+    return '<div class="frow"><label for="' + id + '">' + label + "</label><select id=\"" + id + "\">"
+      + options.map((opt) => '<option' + (opt === value ? " selected" : "") + ">" + esc(opt) + "</option>").join("")
+      + "</select></div>";
+  }
+
+  function fText(id, label, value) {
+    return '<div class="frow"><label for="' + id + '">' + label + "</label>"
+      + '<textarea id="' + id + '" placeholder="照抄效果原文；换行会保留">' + esc(value || "") + "</textarea></div>";
+  }
+
+  function fChecks(entry) {
+    const e = entry || {};
+    const enhance = current === "武技"
+      ? '<label><input type="checkbox" id="cEnhance"'
+        + ((e.tags || []).indexOf("灵能辅助") >= 0 ? " checked" : "") + ">灵能辅助</label>"
+      : "";
+    return '<div class="frow"><label>标记</label><div class="fcheck">'
+      + enhance
+      + '<label><input type="checkbox" id="cSecret"' + (e.secret ? " checked" : "") + ">秘传</label>"
+      + "</div></div>";
+  }
+
+  function buildForm(entry) {
+    const e = entry || {};
+    let html = "";
+    if (current === "武技") {
+      html += fInput("cName", "名称", e.name, { placeholder: "例如：回风斩" });
+      html += fInput("cCost", "消耗", e.cost, { placeholder: "例如：2点灵力值" });
+      html += fInput("cTarget", "目标", e.target, { placeholder: "单一 / 自身 / 场景" });
+      html += fInput("cCategory", "类别", e.category, { placeholder: "选填，如：剑术" });
+      html += '<div class="frow"><label>自带加骰</label><div class="two">'
+        + '<input id="cAdd" type="number" min="0" max="10" value="' + (e.add || 0) + '" placeholder="加骰数">'
+        + '<input id="cFlat" type="number" min="-10" max="10" value="' + (e.flat || 0) + '" placeholder="修正（负=减值）">'
+        + "</div></div>";
+      html += '<div class="frow"><label>条件加骰</label><div class="two">'
+        + '<input id="cReaction" type="number" min="0" max="10" value="' + (e.reaction_add || 0) + '" placeholder="反击">'
+        + '<input id="cGuard" type="number" min="0" max="10" value="' + (e.guard_add || 0) + '" placeholder="防御">'
+        + '<input id="cGuess" type="number" min="0" max="10" value="' + (e.guess_add || 0) + '" placeholder="猜中">'
+        + "</div></div>";
+      html += fChecks(e);
+      html += fText("cEffect", "效果原文", e.effect);
+      return html;
+    }
+    if (current === "术法") {
+      html += fInput("cName", "名称", e.name, { placeholder: "例如：灯花咒" });
+      html += fInput("cCost", "消耗", e.cost, { placeholder: "例如：1点灵力值" });
+      html += fInput("cTarget", "目标", e.target, { placeholder: "单一 / 自身 / 场景" });
+      html += fSelect("cCategory", "类别", SPELL_CATEGORIES, e.category || "符箓");
+      html += fSelect("cType", "类型", SPELL_TYPES, e.type || "效果术法");
+      html += '<div class="frow"><label>自带加骰</label><div class="two">'
+        + '<input id="cAdd" type="number" min="0" max="10" value="' + (e.add || 0) + '" placeholder="加骰数">'
+        + '<input id="cFlat" type="number" min="-10" max="10" value="' + (e.flat || 0) + '" placeholder="修正（负=减值）">'
+        + "</div></div>";
+      html += fChecks(e);
+      html += fText("cEffect", "效果原文", e.effect);
+      return html;
+    }
+    if (current === "效果") {
+      html += fInput("cName", "效果名", e.name, { placeholder: "例如：冻结" });
+      html += fSelect("cFromKind", "来源", ["武技", "术法"], e.from_kind || "武技");
+      html += fInput("cFrom", "出自哪个武技/术法", e.from, { placeholder: "例如：霜之哀伤" });
+      html += fSelect("cPolarity", "正负", ["正面", "负面", "未标注"], e.polarity || "未标注");
+      html += fText("cEffect", "效果原文", e.effect);
+      return html;
+    }
+    html += fInput("cName", "名称", e.name, { placeholder: "例如：回眸" });
+    html += fSelect("cStyle", "时髦风格", MOTION_STYLES, e.style || "自定义");
+    html += fSelect("cCostValue", "时髦值", MOTION_COSTS.map(String), String(e.cost || 5));
+    html += fText("cEffect", "效果原文", e.effect);
+    return html;
+  }
+
+  function openCustom(entry) {
+    if (CUSTOM_KINDS.indexOf(current) < 0) return;
+    cEditName = entry ? entry.name : null;
+    $("cTitle").textContent = (entry ? "编辑" : "新建") + current;
+    $("cKind").textContent = entry ? "自定义 · 可删改" : "保存在此浏览器";
+    $("cError").hidden = true;
+    $("cError").textContent = "";
+    $("cDelete").hidden = !entry;
+    $("cBody").innerHTML = buildForm(entry);
+    syncChecks();
+    cdlg.showModal();
+  }
+
+  function syncChecks() {
+    const box = $("cEnhance");
+    if (box && !box.dataset.wired) {
+      box.dataset.wired = "1";
+    }
+  }
+
+  function collectForm() {
+    const val = (id) => { const el = $(id); return el ? String(el.value).trim() : ""; };
+    const num = (id) => {
+      const el = $(id);
+      if (!el || val(id) === "") return 0;
+      return Number(el.value) || 0;
+    };
+    const base = { name: val("cName"), effect: val("cEffect") };
+    if (current === "效果") {
+      return Object.assign(base, {
+        from_kind: val("cFromKind"),
+        from: val("cFrom"),
+        polarity: val("cPolarity") === "未标注" ? "" : val("cPolarity"),
+      });
+    }
+    if (current === "时髦动作") {
+      return Object.assign(base, {
+        style: val("cStyle"),
+        cost: num("cCostValue"),
+      });
+    }
+    return Object.assign(base, {
+      cost: val("cCost"),
+      target: val("cTarget"),
+      category: val("cCategory"),
+      type: current === "术法" ? val("cType") : "",
+      enhance: !!( $("cEnhance") && $("cEnhance").checked ),
+      secret: !!( $("cSecret") && $("cSecret").checked ),
+      add: num("cAdd"),
+      flat: num("cFlat"),
+      reaction_add: current === "武技" ? num("cReaction") : 0,
+      guard_add: current === "武技" ? num("cGuard") : 0,
+      guess_add: current === "武技" ? num("cGuess") : 0,
+    });
+  }
+
+  async function postJson(url, payload) {
+    const res = await requestDice(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "操作失败");
+    return data;
+  }
+
+  async function saveCustom() {
+    try {
+      await postJson("/api/custom/save", { kind: current, entry: collectForm() });
+      cdlg.close();
+      await reloadData();
+      $("toolsHint").textContent = "已保存；本栏 " + (TABLES[current] || []).length + " 条。";
+    } catch (err) {
+      $("cError").hidden = false;
+      $("cError").textContent = err.message;
+    }
+  }
+
+  async function deleteCustom() {
+    if (!cEditName) return;
+    if (!confirm("删掉自定义的「" + cEditName + "」？")) return;
+    try {
+      await postJson("/api/custom/delete", { kind: current, name: cEditName });
+      cdlg.close();
+      await reloadData();
+      $("toolsHint").textContent = "已删除「" + cEditName + "」。";
+    } catch (err) {
+      $("cError").hidden = false;
+      $("cError").textContent = err.message;
+    }
+  }
+
+  async function importCustom(file) {
+    try {
+      const text = await file.text();
+      const data = await postJson("/api/custom/import", { kind: current, data: text });
+      await reloadData();
+      $("toolsHint").textContent = "导入 " + data.imported + " 条：" + (data.names || []).join("、");
+    } catch (err) {
+      $("toolsHint").textContent = "导入失败：" + err.message;
+    }
+  }
+
+  $("btnNew").addEventListener("click", () => openCustom(null));
+  $("btnImport").addEventListener("click", () => $("fileImport").click());
+  $("fileImport").addEventListener("change", (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (file) importCustom(file);
+    ev.target.value = "";
+  });
+  $("cSave").addEventListener("click", saveCustom);
+  $("cDelete").addEventListener("click", deleteCustom);
+  $("cCancel").addEventListener("click", () => cdlg.close());
+
+  /* ---------- 启动 ---------- */
+  function fillData(presets, effects, special, extras, feats, ults) {
+    const rows = (presets && presets.ok && presets.entries) || [];
+    TABLES["武技"] = rows.filter((e) => e.kind === "武技");
+    TABLES["术法"] = rows.filter((e) => e.kind === "术法");
+    TABLES["通用效果"] = (effects && effects.ok && effects.entries) || [];
+    TABLES["效果"] = (special && special.ok && special.entries) || [];
+    const ex = (extras && extras.ok) ? extras : {};
+    TABLES["时髦动作"] = ((ex.motions && ex.motions.entries) || []).map((e) => Object.assign({ kind: "时髦动作" }, e));
+    TABLES["灵能印记"] = ((ex.marks && ex.marks.entries) || []).map((e) => Object.assign({ kind: "灵能印记" }, e));
+    TABLES["经历标签"] = ((ex.tags && ex.tags.entries) || []).map((e) => ({ kind: "经历标签", name: e.bond, effect: e.effect, group: e.group, roll: e.roll, source: e.source }));
+      TABLES["专长"] = ((feats && feats.ok && feats.entries) || []).map((e) => ({ kind: "专长", name: e.name, effect: e.desc, source: e.source }));
+      TABLES["绝技"] = ((ults && ults.ok && ults.entries) || []).map((e) => ({ kind: "绝技", name: e.name, grade: e.grade, soul: e.soul, duty: e.duty, desc: e.desc, effect: e.effect, source: e.source }));
+    RULE_INFO = {
+      "时髦动作": ((ex.motions && ex.motions.rule) || []).concat((ex.motions && ex.motions.combo) || []),
+      "灵能印记": (ex.marks && ex.marks.rule) || [],
+      "经历标签": ((ex.tags && ex.tags.rule) || []).concat(
+        "家族组 8 条与「引路」「孽缘」只作初始羁绊，不产生经历标签；其余 38 条各对应 1 个经历标签。"
+      ),
+    };
+    Object.keys(TABLES).forEach((k) => { if ($("count-" + k)) $("count-" + k).textContent = TABLES[k].length; });
+  }
+
+  function fetchAll() {
+    return Promise.all([
+      requestDice("/api/presets").then((r) => r.json()),
+      requestDice("/api/effects").then((r) => r.json()),
+      requestDice("/api/special").then((r) => r.json()),
+      requestDice("/api/extras").then((r) => r.json()),
+      requestDice("/api/feats").then((r) => r.json()),
+      requestDice("/api/ultimates").then((r) => r.json()),
+    ]).then(([presets, effects, special, extras, feats, ults]) => fillData(presets, effects, special, extras, feats, ults));
+  }
+
+  async function reloadData() {
+    const keep = current;
+    const keepView = view;
+    await fetchAll();
+    switchTab(keep);
+    if (keepView === "flow") switchView("flow");
+    syncTools();
+  }
+
+  fetchAll().then(() => {
+    syncTools();
+    switchTab(params.get("tab") || "武技");
+    if (params.get("view") === "flow") switchView("flow");
+    const q = params.get("q");
+    if (q) {
+      qInput.value = q;
+      filter = q;
+      renderChips();
+      render();
+    }
+    const f = params.get("f");
+    if (f) {
+      filter = f;
+      renderChips();
+      render();
+    }
+    if (params.get("new") === "1") openCustom(null);
+    const editName = params.get("edit");
+    if (editName) {
+      const found = ["武技", "术法", "时髦动作"]
+        .map((k) => (TABLES[k] || []).find((e) => e.name === editName))
+        .find(Boolean);
+      if (found) {
+        switchTab(found.kind);
+        openCustom(found);
+      }
+    }
+    const rollName = params.get("roll");
+    if (rollName) {
+      const kind = ["武技", "术法"].find((k) => (TABLES[k] || []).some((e) => e.name === rollName));
+      if (kind) {
+        if (kind !== current) switchTab(kind);
+        openRoll(rollName);
+        if (params.get("auto") === "1") setTimeout(() => $("dlgRoll").click(), 120);
+      }
+    }
+  }).catch(() => {
+    body.innerHTML = '<p class="empty">本机规则引擎加载失败，请刷新页面。</p>';
+  });
+})();
+</script>
+</body>
+</html>
