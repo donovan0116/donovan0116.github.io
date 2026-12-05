@@ -1,5 +1,6 @@
 /* Run page actions inside a dedicated worker so rolls and imports do not block the UI. */
 (() => {
+  if (document.currentScript.hasAttribute("data-host-engine") && location.hash.startsWith("#join=")) return;
   const worker = new Worker(new URL('rule-worker.js', document.currentScript.src));
   const pending = new Map();
   let nextId = 0;

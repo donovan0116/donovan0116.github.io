@@ -1,0 +1,16 @@
+#room-panel {padding:16px; margin:0 0 16px; background:var(--panel); border:1px solid var(--line); border-radius:14px}
+#room-panel [hidden] {display:none}
+#room-panel summary {cursor:pointer; font-weight:600; color:var(--gold)}
+#room-panel p {line-height:1.65}
+#room-panel h2 {margin:14px 0 8px; font-size:16px}
+#room-panel label {display:grid; gap:5px; color:var(--dim); font-size:13px; margin:8px 0}
+#room-panel :is(input,textarea,select) {font:inherit; font-size:16px; min-width:0; width:100%; padding:8px; color:inherit; border:1px solid var(--line); background:var(--panel-2); border-radius:6px}
+#room-panel button {margin:3px 0; min-height:38px}
+#room-panel button:disabled {opacity:.5}
+#room-roll-form,#room-lobby {display:flex; align-items:end; flex-wrap:wrap; gap:8px}
+#room-roll-form label, #room-lobby label {flex:1 1 125px; margin:0}
+#room-history {padding-left:1.5rem; max-height:24rem; overflow:auto}
+#room-history li {white-space:pre-wrap; overflow-wrap:anywhere; padding:7px 0}
+#shared-battle {white-space:pre-line; overflow-wrap:anywhere; border-left:2px solid var(--gold); padding-left:12px}
+#room-status,#room-members,#roll-error {font-size:13px; color:var(--dim)}
+#roll-error:not(:empty) {color:var(--gold)}

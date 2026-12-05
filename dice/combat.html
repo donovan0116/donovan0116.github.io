@@ -171,7 +171,9 @@
   .log p b{color:var(--ink);font-weight:500}
   .foot{margin-top:18px;color:var(--faint);font-size:11.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </style>
-<script src="browser-api.js"></script>
+<link rel="stylesheet" href="room.css">
+<script defer src="room.js"></script>
+<script data-host-engine src="browser-api.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -192,6 +194,45 @@
     </div>
   </header>
 
+  <details id="room-panel">
+    <summary>跑团房间</summary>
+    <p id="room-status" role="status">主持人保持本页打开，玩家通过专属邀请加入。</p>
+    <div id="room-lobby">
+      <label>团内称呼 <input id="room-name" maxlength="24" placeholder="输入你的名字" autocomplete="off"></label>
+      <button class="btn gold" id="room-create">创建房间</button>
+      <button class="btn gold" id="room-join" hidden>加入并生成应答</button>
+    </div>
+    <div id="host-tools" hidden>
+      <button class="btn" id="room-invite">生成一位玩家的邀请</button>
+      <div id="invite-fields" hidden>
+        <label>发给这位玩家的邀请链接<textarea id="invite-code" readonly rows="2"></textarea></label>
+        <button class="btn" data-copy="invite-code">复制邀请</button>
+        <label>粘贴玩家回传的应答<textarea id="incoming-answer" rows="2"></textarea></label>
+        <button class="btn" id="room-accept">确认连接</button>
+      </div>
+    </div>
+    <div id="guest-tools" hidden>
+      <label>把应答发回给主持人，然后保持本页打开<textarea id="reply-code" readonly rows="2"></textarea></label>
+      <button class="btn" data-copy="reply-code">复制应答</button>
+    </div>
+    <div id="room-table" hidden>
+      <p id="room-members"></p>
+      <div id="battle-view" hidden><h2>当前战况</h2><p id="shared-battle"></p></div>
+      <h2>公开掷骰</h2>
+      <form id="room-roll-form">
+        <label>方式<select id="room-mode"><option value="free">自由掷骰</option><option value="check">行动检定</option></select></label>
+        <label id="expression-field">骰式<input id="roll-expression" value="d20" maxlength="80"></label>
+        <label id="challenge-field" hidden>挑战值<input id="roll-challenge" type="number" min="1" max="50" value="10"></label>
+        <label id="add-field" hidden>加骰 d4<input id="roll-add" type="number" min="0" max="10" value="0"></label>
+        <button class="btn gold" id="room-roll" disabled>掷给全团看</button>
+      </form>
+      <p id="roll-error" role="status"></p>
+      <ol id="room-history" aria-label="最近三十次公开掷骰"></ol>
+    </div>
+    <button class="btn" id="room-leave" hidden>离开房间</button>
+  </details>
+
+  <div id="battle-editor">
   <!-- 行动参考（场景 + 行动轴） + 敌人 -->
   <div class="grid2">
     <section class="panel">
@@ -291,9 +332,11 @@
     <span id="saved">本地自动保存</span>
   </div>
 </div>
+</div>
 
 <script>
 (() => {
+  if (location.hash.startsWith("#join=")) return;
   const $ = (id) => document.getElementById(id);
   const KEY = new URL(".", location.href).pathname + "sh-combat-v2";
   function phases() {
@@ -348,7 +391,32 @@
       return s;
     } catch (e) { return clone(blank); }
   }
-  function save() { localStorage.setItem(KEY, JSON.stringify(S)); $("saved").textContent = "已保存 · " + new Date().toLocaleTimeString(); }
+  // Only publish information visible at the battle table, never whole character cards.
+  window.readBattleReport = () => {
+    const list = (v) => (v || []).map(x => typeof x === "string" ? x : x.name).filter(Boolean).join("、");
+    const e = S.enemy;
+    return [
+      [S.scene.name || "未命名场景", list(S.scene.tags)].filter(Boolean).join(" · "),
+      "第 " + S.axis.round + " 轮 · " + (phases()[S.axis.phase] || phases()[0]).t,
+      "敌人：" + (e.name || "未设置") + " · 生命 " + e.hp + "/" + e.hpMax + " · 灵力 " + (e.sp || 0) + "/" + (e.spMax || 0) + " · 防御 " + e.def,
+      list([...(e.tags || []), ...(e.effects || [])]),
+      "先序：" + (list(S.order.first) || "—") + "　后序：" + (list(S.order.second) || "—"),
+      ...S.team.map(name => {
+        const u = S.units[name] || {};
+        return name + " · 生命 " + (u.hp || 0) + " · 灵力 " + (u.mp || 0) + " · 时髦 " + (u.style || 0) + " " + list([...(u.tags || []), ...(u.effects || [])]);
+      }),
+      ...S.log.slice(0, 5)
+    ].filter(Boolean).map(line => String(line).slice(0,320)).join("\n");
+  };
+  function renderLog() {
+    $("log").replaceChildren(...S.log.slice(0,30).map(text => {
+      const row = document.createElement("p"); row.textContent = text; return row;
+    }));
+  }
+  function note(text) {
+    S.log.unshift(text); S.log.length = Math.min(S.log.length, 30); renderLog(); save();
+  }
+  function save() { localStorage.setItem(KEY, JSON.stringify(S)); window.dispatchEvent(new Event("battle-change")); $("saved").textContent = "已保存 · " + new Date().toLocaleTimeString(); }
   const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
   const strength = (v) => Math.floor(Number(v || 0) / 2);
@@ -545,9 +613,6 @@
       S.axis.phase += 1;
       if (S.axis.phase === 1) {
         S.order.second = S.team.filter((n) => !S.order.first.includes(n));
-    const u0 = unitOf(S.team[0]);
-    if (u0) u0.effects = [{ type: "通用", kind: "攻击补正", name: "强化攻击2", value: 2 },
-                          { type: "通用", kind: "火焰伤害补正", name: "火焰易伤1", value: -1 }];
         note("敌人行动：未进入先序的 " + S.order.second.length + " 人自动进入后序");
       }
     }
@@ -560,8 +625,7 @@
   };
   $("btnReset").onclick = () => {
     if (!confirm("清空场景、行动轴、队伍、敌人、状态、效果与记录？（不可撤销）")) return;
-    localStorage.removeItem(KEY);
-    location.reload();
+    S = clone(blank); save(); renderScene(); renderEnemy(); renderAxis(); renderTeam(); renderSeq(); renderLog();
   };
   $("axReset").onclick = () => {
     S.order.first = []; S.order.second = []; save(); renderSeq(); note("序列已清空");
@@ -904,6 +968,7 @@
 
   }
 
+  renderLog();
   boot().then(demo);
 })();
 </script>
